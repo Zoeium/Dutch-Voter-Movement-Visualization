@@ -65,6 +65,29 @@ describe('AlluvialDiagram', () => {
     expect(ribbon.getAttribute('fill-opacity')).toBe('0.35');
   });
 
+  it('draws every node at least one label line tall, so neighbouring labels do not overlap', () => {
+    const {container} = renderFlows('d66');
+    const heights = [...container.querySelectorAll('rect[width="16"]')].map((rect) => Number(rect.getAttribute('height')));
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(14);
+    // The labels carry a halo in the card colour, drawn behind the text.
+    const label = container.querySelector('rect[width="16"] + text') as SVGTextElement;
+    expect(label.getAttribute('paint-order')).toBe('stroke');
+  });
+
+  it('highlights the hovered party in every column, and a hovered ribbon against the rest', () => {
+    const {container} = renderFlows();
+    const nodes = [...container.querySelectorAll('rect[width="16"]')];
+    const d66 = nodes.filter((rect) => rect.nextElementSibling?.textContent === 'D66');
+    expect(d66).toHaveLength(labels.length);
+    fireEvent.mouseEnter(d66[0] as Element);
+    expect(d66.every((rect) => rect.getAttribute('fill-opacity') === '1')).toBe(true);
+    fireEvent.mouseLeave(d66[0] as Element);
+
+    const ribbons = [...container.querySelectorAll('path')];
+    fireEvent.mouseEnter(ribbons[0] as Element);
+    expect(ribbons[1]?.getAttribute('fill-opacity')).toBe('0.15');
+  });
+
   it('follows the width of its container', () => {
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
       callback(0);

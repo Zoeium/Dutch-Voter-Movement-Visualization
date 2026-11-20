@@ -3,7 +3,7 @@ import {Check, X, Users} from 'lucide-react';
 import type {CoalitionData, PartyInfo} from '@/types';
 import {getCoalitionForElection, getPartyColor, getPartyDisplayName} from '@/data/loader';
 import {useI18n} from '@/theme';
-import {formatElectionLabel, partyButtonClass, readableTextColor} from '@/components/diagramUtils';
+import {fillTemplate, formatElectionLabel, partyButtonClass, readableTextColor} from '@/components/diagramUtils';
 import {createChamberLayout, type PartySeat} from '@/components/chamberLayout';
 import {EmptyState} from '@/components/shared';
 import {Dropdown} from '@/components/Dropdown';
@@ -22,6 +22,10 @@ interface CoalitionExplorerProps {
   /** Called when the visitor picks another election or party, so it is kept and shared. */
   onSelectionChange?: (selection: CoalitionSelection) => void;
 }
+
+// Seats of parties that are not chosen: a pale tint of the party colour.
+const UNSELECTED_SEAT_OPACITY = 0.22;
+const UNSELECTED_SEAT_OUTLINE_OPACITY = 0.5;
 
 export default function CoalitionExplorer({coalitions, parties, selection, onSelectionChange}: Readonly<CoalitionExplorerProps>) {
   const {lang, t} = useI18n();
@@ -139,24 +143,54 @@ export default function CoalitionExplorer({coalitions, parties, selection, onSel
             stroke="var(--c-border)"
             strokeWidth="2"
           />
+          {/* Every seat in its party's colour: solid when chosen, a pale tint otherwise, so
+              the rest of the parliament stays readable next to the coalition. */}
           {chamberLayout.seats.map((seat, index) => (
             <circle
                 key={`${seat.partyId}-${index}`}
                 cx={seat.x}
                 cy={seat.y}
                 r={chamberLayout.seatRadius}
-                fill={seat.selected ? seat.color : 'var(--c-bg-card)'}
-                stroke={seat.selected ? seat.color : 'var(--c-border-strong)'}
+                fill={seat.color}
+                fillOpacity={seat.selected ? 1 : UNSELECTED_SEAT_OPACITY}
+                stroke={seat.color}
+                strokeOpacity={seat.selected ? 1 : UNSELECTED_SEAT_OUTLINE_OPACITY}
                 strokeWidth="1"
               >
               <title>{seat.selected ? `${seat.label} (${t('coalitionSeatSelected')})` : seat.label}</title>
             </circle>
           ))}
+          {/* Chosen seats fill the chamber from the left: past this line they are a majority. */}
+          {chamberLayout.majorityLine && (
+            <g pointerEvents="none">
+              <line
+                x1={chamberLayout.majorityLine.x1}
+                y1={chamberLayout.majorityLine.y1}
+                x2={chamberLayout.majorityLine.x2}
+                y2={chamberLayout.majorityLine.y2}
+                stroke="var(--c-text-heading)"
+                strokeWidth="1.5"
+                strokeDasharray="4 3"
+              />
+              <text
+                x={chamberLayout.majorityLine.labelX}
+                y={chamberLayout.majorityLine.labelY}
+                textAnchor="middle"
+                fill="var(--c-text-muted)"
+                fontSize="12"
+                fontWeight="600"
+              >
+                {fillTemplate(t('coalitionMajorityLine'), {majority: chamberLayout.majorityLine.majority})}
+              </text>
+            </g>
+          )}
+          {/* The header already shows the chosen seats against the majority; the centre
+              shows them against the whole parliament. */}
           <text x="300" y="250" textAnchor="middle" fill="var(--c-text-heading)" fontSize="30" fontWeight="700">
-            {selectedTotal} / {majority}
+            {selectedTotal} / {totalSeats}
           </text>
           <text x="300" y="273" textAnchor="middle" fill="var(--c-text-muted)" fontSize="13">
-            {t('coalitionSeatsLabel')}
+            {t('coalitionSeatsInChamber')}
           </text>
         </svg>
 

@@ -20,7 +20,40 @@ import {
   sumFlowValues,
   toggleButtonClass,
   zip,
+  buildClipId,
+  fillTemplate,
+  niceTicks,
 } from '@/components/diagramUtils';
+
+describe('niceTicks', () => {
+  it('steps by 1, 2, 2.5 or 5 times a power of ten, up to at least the maximum', () => {
+    expect(niceTicks(100)).toEqual([0, 20, 40, 60, 80, 100]);
+    expect(niceTicks(13_500_000)).toEqual([0, 5_000_000, 10_000_000, 15_000_000]);
+    expect(niceTicks(0.9)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1]);
+    expect(niceTicks(2.3)).toEqual([0, 0.5, 1, 1.5, 2, 2.5]);
+  });
+
+  it('does not add a step for a sum that is a hair over a round number', () => {
+    expect(niceTicks(100.000_000_000_01).at(-1)).toBe(100);
+  });
+
+  it('has only zero when there is nothing to show', () => {
+    expect(niceTicks(0)).toEqual([0]);
+    expect(niceTicks(Number.NaN)).toEqual([0]);
+  });
+});
+
+describe('fillTemplate', () => {
+  it('fills known placeholders and keeps unknown ones', () => {
+    expect(fillTemplate('{from} → {to} {unit}', {from: 'KVP', to: 3})).toBe('KVP → 3 {unit}');
+  });
+});
+
+describe('buildClipId', () => {
+  it('replaces characters that are not allowed in ids', () => {
+    expect(buildClipId('turnout', '1974-02 x')).toBe('clip-turnout-1974-02-x');
+  });
+});
 
 describe('election months in the interface language', () => {
   it('names the month of a second election in a year in English or Dutch', () => {

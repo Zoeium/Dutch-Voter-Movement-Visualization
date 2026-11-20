@@ -703,8 +703,8 @@ function Dashboard({
               <div className="flex items-center gap-2 ml-auto">
                 <ArrowDownUp className="w-4 h-4 text-app-muted"/>
                 <span className="text-sm font-medium text-app-muted whitespace-nowrap">{t('sort')}</span>
-                <button type="button" onClick={() => setSortMode('votes')} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(sortMode === 'votes')}`}>{t('sortByVotes')}</button>
-                <button type="button" onClick={() => setSortMode('alphabetical')} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(sortMode === 'alphabetical')}`}>{t('sortAlphabetical')}</button>
+                <button type="button" onClick={() => setSortMode('votes')} aria-pressed={sortMode === 'votes'} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(sortMode === 'votes')}`}>{t('sortByVotes')}</button>
+                <button type="button" onClick={() => setSortMode('alphabetical')} aria-pressed={sortMode === 'alphabetical'} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(sortMode === 'alphabetical')}`}>{t('sortAlphabetical')}</button>
               </div>
             </div>
 

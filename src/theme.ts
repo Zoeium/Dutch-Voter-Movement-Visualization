@@ -78,7 +78,7 @@ export const translations = {
     blancoInvalid: 'Blanco + Invalid',
     blancoInvalidCombined: 'Blanco + Invalid (combined)',
     blancoBeforeNote: '* Striped bars: blank and invalid votes are only reported as one combined total',
-    numberVotes: 'Number of votes',
+    numberPeople: 'Number of people',
     pctOfElectorate: 'Percentage of electorate',
 
     // Parliament
@@ -98,6 +98,9 @@ export const translations = {
     coalitionOpposition: 'Coalition above \u00b7 opposition below',
     electionMarker: 'Election',
     electionMarkerLegend: 'Election: a new parliament starts here',
+    ribbonSeats: '{party}: {from} → {to} seats',
+    ribbonMerge: '{from} merged into {to}',
+    ribbonSplit: '{to} split off from {from}',
 
     // Footer
     sources: 'Sources',
@@ -172,6 +175,8 @@ export const translations = {
     coalitionClear: 'Clear',
     coalitionSeatSelected: 'selected',
     coalitionSeatsLabel: 'seats',
+    coalitionSeatsInChamber: 'seats in parliament',
+    coalitionMajorityLine: 'Majority: {majority}',
     coalitionActual: 'Actual coalition',
     coalitionNoSeatData: 'No seat data available for this election year.',
     coalitionNoElection: 'Select an election to explore coalitions.',
@@ -228,7 +233,7 @@ export const translations = {
     blancoInvalid: 'Blanco + Ongeldig',
     blancoInvalidCombined: 'Blanco + Ongeldig (gecombineerd)',
     blancoBeforeNote: '* Gestreepte balken: blanco en ongeldige stemmen zijn alleen als één gecombineerd totaal bekend',
-    numberVotes: 'Aantal stemmen',
+    numberPeople: 'Aantal mensen',
     pctOfElectorate: 'Percentage van kiesgerechtigden',
 
     parliamentTitle: 'Samenstelling parlement',
@@ -247,6 +252,9 @@ export const translations = {
     coalitionOpposition: 'Coalitie boven \u00b7 oppositie onder',
     electionMarker: 'Verkiezing',
     electionMarkerLegend: 'Verkiezing: hier begint een nieuw parlement',
+    ribbonSeats: '{party}: {from} → {to} zetels',
+    ribbonMerge: '{from} ging op in {to}',
+    ribbonSplit: '{to} splitste zich af van {from}',
 
     sources: 'Bronnen',
     sourcesShow: 'Alle bronnen tonen',
@@ -316,6 +324,8 @@ export const translations = {
     coalitionClear: 'Wissen',
     coalitionSeatSelected: 'geselecteerd',
     coalitionSeatsLabel: 'zetels',
+    coalitionSeatsInChamber: 'zetels in het parlement',
+    coalitionMajorityLine: 'Meerderheid: {majority}',
     coalitionActual: 'Werkelijke coalitie',
     coalitionNoSeatData: 'Geen zeteldata beschikbaar voor dit verkiezingsjaar.',
     coalitionNoElection: 'Selecteer een verkiezing om coalities te verkennen.',

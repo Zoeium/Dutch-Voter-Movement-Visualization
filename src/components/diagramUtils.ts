@@ -167,6 +167,33 @@ export function buildStripeId(...parts: Array<string | number>): string {
   return ['stripes', ...parts].join('-').replace(/[^a-zA-Z0-9_-]/g, '-');
 }
 
+/** Fill the {name} placeholders of a translated text: ('{n} seats', {n: 3}) gives '3 seats'. */
+export function fillTemplate(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
+    name in values ? String(values[name]) : placeholder
+  );
+}
+
+/** Build a DOM-id-safe identifier for a clip path (definition + reference). */
+export function buildClipId(...parts: Array<string | number>): string {
+  return ['clip', ...parts].join('-').replace(/[^a-zA-Z0-9_-]/g, '-');
+}
+
+/**
+ * Round axis ticks from 0 up to at least `max`: about `intervals` steps of 1, 2, 2.5 or 5
+ * times a power of ten, so the labels read 0, 5M, 10M rather than 0, 3.2M, 6.4M.
+ * The last tick is the top of the axis. Returns [0] when there is nothing to show.
+ */
+export function niceTicks(max: number, intervals = 5): number[] {
+  if (max <= 0 || !Number.isFinite(max)) return [0];
+  const raw = max / intervals;
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((factor) => factor * magnitude).find((candidate) => candidate >= raw) ?? 10 * magnitude;
+  // The tolerance keeps a sum like 100.00000000001% from adding an extra step.
+  const count = Math.max(1, Math.ceil(max / step - 1e-6));
+  return Array.from({length: count + 1}, (_, index) => Number((index * step).toPrecision(12)));
+}
+
 /**
  * Smooth cubic-bezier ribbon between two horizontal bands (alluvial style):
  * the band is flush with the source band at `sourceX` and with the target band

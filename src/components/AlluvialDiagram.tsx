@@ -1,7 +1,7 @@
 import {memo, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {DiagramNode, DiagramLink} from '@/types';
 import {RibbonGradient} from './shared';
-import {buildGradientId, buildRibbonPath, formatNumber, sumFlowValues} from './diagramUtils';
+import {buildGradientId, buildRibbonPath, formatNumber, scaleToFill, sumFlowValues} from './diagramUtils';
 import {useI18n} from '@/theme';
 
 export type SortMode = 'votes' | 'alphabetical';
@@ -36,12 +36,23 @@ interface PositionedRibbon {
 
 const NODE_WIDTH = 16;
 const NODE_GAP = 6;
-const MIN_NODE_HEIGHT = 3;
+// Every node is at least one line of label text tall, so the labels of neighbouring small
+// parties never overlap. Small parties are then taller than their share; the larger ones
+// stay proportional (see scaleToFill).
+const MIN_NODE_HEIGHT = 14;
 const CHART_PADDING_TOP = 36;
 const CHART_PADDING_BOTTOM = 20;
 const LABEL_SPACE = 130;
-const DIAGRAM_HEIGHT = 620;
+// The height the nodes of the fullest column fill, unless that column has so many parties
+// that it needs ROOM_PER_NODE for each: then the chart grows instead of crowding them.
+const MIN_NODES_HEIGHT = 564;
+const ROOM_PER_NODE = 2 * MIN_NODE_HEIGHT;
 const DEFAULT_CONTAINER_WIDTH = 1200;
+// Ribbon opacity: at rest, when another party or ribbon is hovered, and when hovered.
+const RIBBON_OPACITY = 0.35;
+const RIBBON_OPACITY_DIMMED = 0.06;
+const RIBBON_OPACITY_BESIDE_HOVERED = 0.15;
+const RIBBON_OPACITY_HOVERED = 0.7;
 
 /** Build a stable React key for a positioned ribbon. */
 function getRibbonKey(ribbon: PositionedRibbon): string {
@@ -222,12 +233,18 @@ function computeDiagramLayout(
     columns[node.columnIndex]?.push({...node, x: 0, y: 0, width: NODE_WIDTH, nodeHeight: 0, requiredValue});
   }
 
-  const maxColumnTotal = Math.max(
-    0,
-    ...columns.map((column) => column.reduce((sum, node) => sum + (node.requiredValue ?? node.value), 0))
-  );
-  const availableHeight = DIAGRAM_HEIGHT - CHART_PADDING_TOP - CHART_PADDING_BOTTOM;
-  const scale = maxColumnTotal > 0 ? availableHeight / maxColumnTotal : 1;
+  const requiredValues = columns.map((column) => column.map((node) => node.requiredValue ?? node.value));
+  const maxColumnTotal = Math.max(0, ...requiredValues.map((values) => values.reduce((sum, value) => sum + value, 0)));
+  const maxColumnNodes = Math.max(0, ...columns.map((column) => column.length));
+  const availableHeight = Math.max(MIN_NODES_HEIGHT, maxColumnNodes * ROOM_PER_NODE);
+  // One scale for every column: the largest at which each column, with its small parties
+  // raised to MIN_NODE_HEIGHT, still fits the available height.
+  const fittingScales = requiredValues
+    .map((values) => scaleToFill(values, availableHeight, MIN_NODE_HEIGHT))
+    .filter((scale) => scale > 0);
+  let scale = 1;
+  if (fittingScales.length > 0) scale = Math.min(...fittingScales);
+  else if (maxColumnTotal > 0) scale = availableHeight / maxColumnTotal;
   const positionedNodes = positionNodes(columns, scale, availableWidth, selectedParty, sortMode);
   const nodeMap = new Map(positionedNodes.map((node) => [node.id, node]));
 
@@ -268,8 +285,7 @@ function DiagramLabel({label, x}: Readonly<DiagramLabelProps>) {
 
 interface DiagramRibbonProps {
   ribbon: PositionedRibbon;
-  active: boolean;
-  isHovered: boolean;
+  fillOpacity: number;
   gradientId?: string;
   /** The tooltip: who moved where, and how many. */
   title: string;
@@ -279,18 +295,12 @@ interface DiagramRibbonProps {
 
 const DiagramRibbon = memo(/** Render one interactive flow ribbon. */ function DiagramRibbon({
   ribbon,
-  active,
-  isHovered,
+  fillOpacity,
   gradientId,
   title,
   onHover,
   onLeave,
 }: Readonly<DiagramRibbonProps>) {
-  let fillOpacity = 0.06;
-  if (active) {
-    fillOpacity = isHovered ? 0.7 : 0.35;
-  }
-
   const fill = gradientId ? `url(#${gradientId})` : ribbon.color;
 
   return (
@@ -314,7 +324,8 @@ interface DiagramNodeGlyphProps {
   isLastColumn: boolean;
   /** The tooltip: the party and its votes. */
   title: string;
-  onHover: (id: string) => void;
+  /** Called with the node's party, so the party is highlighted in every column. */
+  onHover: (party: string) => void;
   onLeave: () => void;
 }
 
@@ -341,17 +352,22 @@ const DiagramNodeGlyph = memo(/** Render one party node and its adjacent label. 
         fill={node.color}
         fillOpacity={isActive ? 1 : 0.3}
         style={{transition: 'fill-opacity 0.2s ease', cursor: 'pointer'}}
-        onMouseEnter={() => onHover(node.id)}
+        onMouseEnter={() => onHover(node.party)}
         onMouseLeave={onLeave}
       >
         <title>{title}</title>
       </rect>
+      {/* The halo in the card colour keeps the label readable where it lies on ribbons. */}
       <text
         x={textProps.x}
         y={node.y + node.nodeHeight / 2}
         dy="0.35em"
         textAnchor={textProps.textAnchor}
         className="fill-app-text text-xs font-medium"
+        stroke="var(--c-bg-card)"
+        strokeWidth={3}
+        strokeLinejoin="round"
+        paintOrder="stroke"
         style={{pointerEvents: 'none'}}
       >
         {node.label}
@@ -370,7 +386,8 @@ export default function AlluvialDiagram({
                                         }: Readonly<AlluvialDiagramProps>) {
   const {t} = useI18n();
   const numColumns = electionLabels.length;
-  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
+  // The hovered party: its node in every column and all its flows are highlighted.
+  const [hoveredParty, setHoveredParty] = useState<string | null>(null);
   const [hoveredRibbonKey, setHoveredRibbonKey] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState<number>(DEFAULT_CONTAINER_WIDTH);
@@ -405,18 +422,21 @@ export default function AlluvialDiagram({
     [nodes, links, numColumns, selectedParty, sortMode, containerWidth]
   );
 
-  const isRibbonActive = (ribbon: PositionedRibbon): boolean => {
-    if (!hoveredNode) return true;
-    return ribbon.source.id === hoveredNode || ribbon.target.id === hoveredNode;
+  const ribbonOpacity = (ribbon: PositionedRibbon, ribbonKey: string): number => {
+    // A hovered ribbon stands out against the others, which stay faintly visible.
+    if (hoveredRibbonKey) return ribbonKey === hoveredRibbonKey ? RIBBON_OPACITY_HOVERED : RIBBON_OPACITY_BESIDE_HOVERED;
+    if (!hoveredParty) return RIBBON_OPACITY;
+    const isPartyFlow = ribbon.source.party === hoveredParty || ribbon.target.party === hoveredParty;
+    return isPartyFlow ? RIBBON_OPACITY : RIBBON_OPACITY_DIMMED;
   };
 
   const handleRibbonHover = useCallback((ribbon: PositionedRibbon) => {
     setHoveredRibbonKey(getRibbonKey(ribbon));
-    setHoveredNode(null);
+    setHoveredParty(null);
   }, []);
 
   const handleRibbonLeave = useCallback(() => setHoveredRibbonKey(null), []);
-  const handleNodeLeave = useCallback(() => setHoveredNode(null), []);
+  const handleNodeLeave = useCallback(() => setHoveredParty(null), []);
 
   return (
     // On narrow screens the drawing keeps its minimum readable width and scrolls sideways
@@ -460,8 +480,7 @@ export default function AlluvialDiagram({
               key={ribbonKey}
               ribbon={ribbon}
               gradientId={gradId}
-              active={isRibbonActive(ribbon)}
-              isHovered={hoveredRibbonKey === ribbonKey}
+              fillOpacity={ribbonOpacity(ribbon, ribbonKey)}
               title={`${ribbon.source.label} → ${ribbon.target.label}: ${formatNumber(ribbon.value)} ${t('votes')}`}
               onHover={handleRibbonHover}
               onLeave={handleRibbonLeave}
@@ -473,10 +492,10 @@ export default function AlluvialDiagram({
           <DiagramNodeGlyph
             key={node.id}
             node={node}
-            isActive={!hoveredNode || hoveredNode === node.id}
+            isActive={!hoveredParty || hoveredParty === node.party}
             isLastColumn={node.columnIndex === numColumns - 1}
             title={`${node.label}: ${formatNumber(node.value)} ${t('votes')}`}
-            onHover={setHoveredNode}
+            onHover={setHoveredParty}
             onLeave={handleNodeLeave}
           />
         ))}

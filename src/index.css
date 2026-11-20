@@ -88,6 +88,7 @@
   --c-turnout-blank: #d97706;
   --c-turnout-invalid: #dc2626;
   --c-turnout-not-voted: #475569;
+  --c-turnout-on-not-voted: #ffffff;
 }
 
 :root.dark {
@@ -126,6 +127,7 @@
   --c-turnout-blank: #f59e0b;
   --c-turnout-invalid: #f87171;
   --c-turnout-not-voted: #94a3b8;
+  --c-turnout-on-not-voted: #0f172a;
 }
 
 body {

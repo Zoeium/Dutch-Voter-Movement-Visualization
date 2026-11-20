@@ -24,14 +24,14 @@ describe('TurnoutDiagram', () => {
     for (const color of [EMERALD, AMBER, RED, SLATE]) {
       expect(segments(container, color).length).toBeGreaterThan(0);
     }
-    expect(screen.getByText(en('numberVotes'))).toBeTruthy();
+    expect(screen.getByText(en('numberPeople'))).toBeTruthy();
   });
 
   it('switches to a percentage scale and hides categories', () => {
     const {container} = renderWithLanguage(<TurnoutDiagram elections={loadAllElections('nl')}/>);
     fireEvent.click(screen.getByText(en('percentage')));
     expect(screen.getByText(en('pctOfElectorate'))).toBeTruthy();
-    expect(screen.getAllByText('100.0%').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('100%').length).toBeGreaterThan(0);
 
     for (const key of ['validVotes', 'blanco', 'invalid', 'didNotVote'] as const) {
       fireEvent.click(screen.getByText(en(key)));
@@ -64,6 +64,34 @@ describe('TurnoutDiagram', () => {
     expect(otherBar.style.opacity).toBe('0.4');
     fireEvent.mouseLeave(bar);
     expect(otherBar.style.opacity).toBe('1');
+  });
+
+  it('marks the pressed scale and categories for assistive technology', () => {
+    renderWithLanguage(<TurnoutDiagram elections={loadAllElections('nl')}/>);
+    const pressed = (key: Parameters<typeof en>[0]) => screen.getByText(en(key)).closest('button')?.getAttribute('aria-pressed');
+    expect([pressed('absolute'), pressed('percentage'), pressed('validVotes')]).toEqual(['true', 'false', 'true']);
+    fireEvent.click(screen.getByText(en('validVotes')));
+    expect(pressed('validVotes')).toBe('false');
+  });
+
+  it('marks the line between voters and non-voters, with the turnout at it', () => {
+    const {container} = renderWithLanguage(<TurnoutDiagram elections={loadAllElections('nl')}/>);
+    const bar = segments(container, SLATE).at(-1)?.closest('g') as SVGGElement;
+    const notVoted = bar.querySelector(`rect[fill="${SLATE}"]`) as SVGRectElement;
+    const boundary = bar.querySelector('line') as SVGLineElement;
+    const notVotedBottom = Number(notVoted.getAttribute('y')) + Number(notVoted.getAttribute('height'));
+    expect(Number(boundary.getAttribute('y1'))).toBeCloseTo(notVotedBottom);
+    // Enough non-voters in 2025 for the label to sit inside their segment.
+    const label = [...bar.querySelectorAll('text')].find((text) => text.textContent.endsWith('%')) as SVGTextElement;
+    expect(label.getAttribute('fill')).toBe('var(--c-turnout-on-not-voted)');
+  });
+
+  it('rounds the ends of each bar only, not the segments in between', () => {
+    const {container} = renderWithLanguage(<TurnoutDiagram elections={loadAllElections('nl')}/>);
+    expect(container.querySelectorAll('rect[rx]:not(clipPath rect)')).toHaveLength(0);
+    const valid = segments(container, EMERALD)[0] as SVGRectElement;
+    const clipId = /url\(#(.+)\)/.exec(valid.getAttribute('clip-path') ?? '')?.[1] ?? '';
+    expect(container.querySelector(`clipPath[id="${clipId}"] rect`)?.getAttribute('rx')).toBe('2');
   });
 
   it('marks elections where blank and invalid votes were counted together', () => {

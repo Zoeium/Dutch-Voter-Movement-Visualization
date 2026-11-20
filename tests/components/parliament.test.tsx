@@ -68,6 +68,26 @@ describe('ParliamentDiagram', () => {
     expect(screen.getByText(en('toleratingParty'))).toBeTruthy();
   });
 
+  it('names the seats, mergers and splits in the tooltips of the ribbons', () => {
+    const {container} = renderParliament(nl, 'en', everything(nl));
+    const titles = [...container.querySelectorAll('path > title')].map((title) => title.textContent);
+    expect(titles.some((title) => /^.+: \d+ → \d+ seats$/.test(title))).toBe(true);
+    expect(titles).toContain('KVP merged into CDA');
+    expect(titles.some((title) => / split off from /.test(title))).toBe(true);
+  });
+
+  it('places the legend items after each other, at the width of their text', () => {
+    const {container} = renderParliament(nl, 'en', {start: 0, end: 0});
+    const legendTexts = [...container.querySelectorAll('g.pointer-events-none > text')];
+    const tolerating = legendTexts.find((text) => text.textContent === en('toleratingParty')) as SVGTextElement;
+    const roles = legendTexts.find((text) => text.textContent === en('coalitionOpposition')) as SVGTextElement;
+    // jsdom has no canvas, so text is measured at 0.6em per character.
+    const toleratingEnd = Number(tolerating.getAttribute('x')) + en('toleratingParty').length * 10 * 0.6;
+    expect(Number(roles.getAttribute('x'))).toBeGreaterThan(toleratingEnd);
+    const svgWidth = Number(container.querySelector('svg')?.getAttribute('viewBox')?.split(' ')[2]);
+    expect(svgWidth).toBeGreaterThan(Number(roles.getAttribute('x')) + en('coalitionOpposition').length * 6);
+  });
+
   it('names each party and its seats in its tooltip', () => {
     const {container} = renderParliament();
     const titles = blocks(container).map((group) => group.querySelector('title')?.textContent ?? '');

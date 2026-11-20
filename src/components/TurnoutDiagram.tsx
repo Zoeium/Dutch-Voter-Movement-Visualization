@@ -3,10 +3,12 @@ import type {ElectionYear} from '@/types';
 import {EmptyState} from '@/components/shared';
 import {DEFAULT_TURNOUT_VIEW, type ScaleMode, type SegmentKind, type TurnoutView} from '@/components/turnoutView';
 import {
+  buildClipId,
   buildStripeId,
   formatElectionLabel,
   formatNumber,
   formatPct,
+  niceTicks,
   toggleButtonClass,
 } from '@/components/diagramUtils';
 import {useI18n, type Language, type TranslationKey} from '@/theme';
@@ -21,6 +23,12 @@ interface TurnoutDiagramProps {
 
 // Smallest scale the chart is drawn at; below this it scrolls sideways instead.
 const MIN_CHART_SCALE = 0.5;
+const BAR_HEIGHT = 220;
+const CHART_TOP = 40;
+const LABEL_SPACE = 80;
+// The turnout label goes inside the non-voters' segment when it is at least this tall,
+// right above the line between voters and non-voters; above the bar otherwise.
+const INSIDE_LABEL_MIN_HEIGHT = 34;
 
 interface HoveredSegment {
   year: string;
@@ -53,18 +61,18 @@ const EMERALD = 'var(--c-turnout-valid)';
 const EMBER = 'var(--c-turnout-blank)';
 const RED = 'var(--c-turnout-invalid)';
 const SLATE = 'var(--c-turnout-not-voted)';
+// Text drawn on the non-voters' colour (checked for contrast in contrast.test.ts).
+const ON_SLATE = 'var(--c-turnout-on-not-voted)';
 
-/** Format a scaled axis value into a compact label. */
+/** A number with at most one decimal and no trailing zero: 2.5, 5, 0.2. */
+const compact = (value: number): string => String(Number(value.toFixed(1)));
+
+/** Format an axis tick (a round number, see niceTicks) into a compact label. */
 function formatAxisValue(value: number, scaleMode: ScaleMode): string {
-  if (scaleMode === 'percentage') {
-    return `${value.toFixed(1)}%`;
-  }
-
-  if (value >= 1_000_000) {
-    return `${(value / 1_000_000).toFixed(1)}M`;
-  }
-
-  return `${(value / 1000).toFixed(0)}K`;
+  if (scaleMode === 'percentage') return `${compact(value)}%`;
+  if (value >= 1_000_000) return `${compact(value / 1_000_000)}M`;
+  if (value >= 1000) return `${compact(value / 1000)}K`;
+  return compact(value);
 }
 
 /**
@@ -122,7 +130,8 @@ interface BarSegmentProps {
   height: number;
   color: string;
   restOpacity: number;
-  rounded?: boolean;
+  /** The bar's outline with rounded ends; the segments are square inside it. */
+  clipId: string;
   hovered: boolean;
   onHover: () => void;
   /** The tooltip: the election's numbers and this segment's. */
@@ -137,7 +146,7 @@ function BarSegment({
   height,
   color,
   restOpacity,
-  rounded = false,
+  clipId,
   hovered,
   onHover,
   title,
@@ -148,7 +157,7 @@ function BarSegment({
       y={y}
       width={width}
       height={height}
-      rx={rounded ? 2 : undefined}
+      clipPath={`url(#${clipId})`}
       fill={color}
       fillOpacity={hovered ? 1 : restOpacity}
       onMouseEnter={onHover}
@@ -213,12 +222,11 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
     [bars, scaleMode]
   );
 
-  const barHeight = 220;
+  const barHeight = BAR_HEIGHT;
   const barWidth = Math.max(40, Math.min(64, 1200 / bars.length));
   const gap = Math.max(24, Math.min(48, 600 / bars.length));
-  const chartWidth = bars.length * (barWidth + gap) + gap;
-  const labelSpace = 80;
-  const svgWidth = chartWidth + labelSpace * 2;
+  const labelSpace = LABEL_SPACE;
+  const svgWidth = bars.length * (barWidth + gap) + gap + labelSpace * 2;
   const svgHeight = barHeight + 120;
 
   if (bars.length === 0) return <EmptyState message={t('noTurnoutData')}/>;
@@ -235,7 +243,10 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
     })
   );
 
-  const scale = maxValue > 0 ? barHeight / maxValue : 0;
+  // Round ticks; the last one is the top of the axis.
+  const ticks = niceTicks(maxValue);
+  const axisMax = ticks.at(-1) ?? 0;
+  const scale = axisMax > 0 ? barHeight / axisMax : 0;
 
   const isSegmentHovered = (year: string, segment: SegmentKind) =>
     hoveredSegment?.year === year && hoveredSegment.segment === segment;
@@ -255,6 +266,7 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
         <button
           type="button"
           onClick={() => setScaleMode('absolute')}
+          aria-pressed={scaleMode === 'absolute'}
           className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(scaleMode === 'absolute')}`}
         >
           {t('absolute')}
@@ -262,6 +274,7 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
         <button
           type="button"
           onClick={() => setScaleMode('percentage')}
+          aria-pressed={scaleMode === 'percentage'}
           className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(scaleMode === 'percentage')}`}
         >
           {t('percentage')}
@@ -276,6 +289,7 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
               type="button"
               key={item.key}
               onClick={() => toggleSegment(item.key)}
+              aria-pressed={item.active}
               className={`flex items-center gap-1.5 px-2 py-1 rounded transition-all ${
                 item.active ? 'opacity-100' : 'opacity-40'
               } hover:bg-app-btn`}
@@ -305,24 +319,22 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
           {/* Y-axis label */}
           <text
             x={10}
-            y={40 + barHeight / 2}
+            y={CHART_TOP + barHeight / 2}
             textAnchor="middle"
             className="fill-app-muted text-[10px] font-medium"
-            transform={`rotate(-90, 10, ${40 + barHeight / 2})`}
+            transform={`rotate(-90, 10, ${CHART_TOP + barHeight / 2})`}
           >
-            {scaleMode === 'percentage' ? t('pctOfElectorate') : t('numberVotes')}
+            {/* Non-voters are people, not votes: the absolute scale counts people. */}
+            {scaleMode === 'percentage' ? t('pctOfElectorate') : t('numberPeople')}
           </text>
 
-          {/* Y-axis grid lines */}
-          {[0, 0.25, 0.5, 0.75, 1].map((frac) => {
-            const y = 40 + barHeight - barHeight * frac;
-            const value = scaleMode === 'percentage'
-              ? Math.round(maxValue * frac * 10) / 10
-              : Math.round(maxValue * frac);
+          {/* Y-axis grid lines at round values */}
+          {ticks.map((value) => {
+            const y = CHART_TOP + barHeight - value * scale;
             const tickLabel = formatAxisValue(value, scaleMode);
 
             return (
-              <g key={frac}>
+              <g key={value}>
                 <line
                   x1={labelSpace - 8}
                   x2={svgWidth - labelSpace}
@@ -347,10 +359,11 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
 
           {bars.map((bar, i) => {
             const x = labelSpace + gap + i * (barWidth + gap);
-            const yBase = 40 + barHeight;
+            const yBase = CHART_TOP + barHeight;
             const values = modeValues[i];
             if (!values) return null;
             const stripeId = buildStripeId(bar.year);
+            const clipId = buildClipId('turnout', bar.year);
 
             const validH = showValid ? values.valid * scale : 0;
             const blancoH = showBlanco ? values.blanco * scale : 0;
@@ -362,8 +375,11 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
             const nonValidY = blancoY - nonValidH;
             const notVotedY = nonValidY - notVotedH;
 
-            // Calculate total height for turnout percentage display
             const totalH = validH + blancoH + nonValidH + notVotedH;
+            // The line between voters and non-voters, where turnout is read off the bar.
+            const showBoundary = notVotedH > 0 && validH + blancoH + nonValidH > 0;
+            const labelInside = showBoundary && notVotedH >= INSIDE_LABEL_MIN_HEIGHT;
+            const labelBottom = labelInside ? nonValidY : yBase - totalH;
 
             const isHovered = hovered === bar.year;
             const opacity = hovered && !isHovered ? 0.4 : 1;
@@ -378,6 +394,14 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
                 }}
                 style={{transition: 'opacity 0.2s ease', opacity}}
               >
+                {/* The whole stack is rounded at its ends only, not between segments. */}
+                {totalH > 0 && (
+                  <defs>
+                    <clipPath id={clipId}>
+                      <rect x={x} y={yBase - totalH} width={barWidth} height={totalH} rx={2}/>
+                    </clipPath>
+                  </defs>
+                )}
                 {/* Not voted */}
                 {showNotVoted && notVotedH > 0 && (
                   <BarSegment
@@ -387,7 +411,7 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
                     height={notVotedH}
                     color={SLATE}
                     restOpacity={1}
-                    rounded
+                    clipId={clipId}
                     hovered={isSegmentHovered(bar.year, 'notVoted')}
                     onHover={() => setHoveredSegment({year: bar.year, segment: 'notVoted'})}
                     title={segmentTitle(bar, 'notVoted', t, lang)}
@@ -402,6 +426,7 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
                     height={nonValidH}
                     color={RED}
                     restOpacity={1}
+                    clipId={clipId}
                     hovered={isSegmentHovered(bar.year, 'invalid')}
                     onHover={() => setHoveredSegment({year: bar.year, segment: 'invalid'})}
                     title={segmentTitle(bar, 'invalid', t, lang)}
@@ -417,6 +442,7 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
                       height={blancoH}
                       color={EMBER}
                       restOpacity={1}
+                      clipId={clipId}
                       hovered={isSegmentHovered(bar.year, 'blanco')}
                       onHover={() => setHoveredSegment({year: bar.year, segment: 'blanco'})}
                       title={segmentTitle(bar, 'blanco', t, lang)}
@@ -425,8 +451,9 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
                     {bar.isCombined && (
                       <>
                         <defs>
-                          <pattern id={stripeId} patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)">
-                            <line x1="0" y1="0" x2="0" y2="4" stroke="var(--c-grid-line)" strokeWidth="1" opacity="0.3"/>
+                          {/* Stripes in the card colour: clearly visible on the amber in both themes. */}
+                          <pattern id={stripeId} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+                            <line x1="0" y1="0" x2="0" y2="5" stroke="var(--c-bg-card)" strokeWidth="1.5"/>
                           </pattern>
                         </defs>
                         <rect
@@ -435,6 +462,7 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
                           width={barWidth}
                           height={blancoH}
                           fill={`url(#${stripeId})`}
+                          clipPath={`url(#${clipId})`}
                           pointerEvents="none"
                         />
                       </>
@@ -450,33 +478,49 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
                     height={validH}
                     color={EMERALD}
                     restOpacity={1}
-                    rounded
+                    clipId={clipId}
                     hovered={isSegmentHovered(bar.year, 'valid')}
                     onHover={() => setHoveredSegment({year: bar.year, segment: 'valid'})}
                     title={segmentTitle(bar, 'valid', t, lang)}
                   />
                 )}
 
-                {/* Turnout percentage above bar */}
+                {/* The line between voters and non-voters: turnout is the share below it. */}
+                {showBoundary && (
+                  <line
+                    x1={x - 3}
+                    x2={x + barWidth + 3}
+                    y1={nonValidY}
+                    y2={nonValidY}
+                    stroke="var(--c-text-heading)"
+                    strokeWidth={2}
+                    pointerEvents="none"
+                  />
+                )}
+
+                {/* Turnout percentage: right above that line inside the non-voters' segment
+                    when it has room, above the bar otherwise. */}
                 {totalH > 0 && (
-                  <>
+                  <g pointerEvents="none">
                     <text
                       x={x + barWidth / 2}
-                      y={yBase - totalH - 8}
+                      y={labelBottom - 8}
                       textAnchor="middle"
-                      className="fill-app-text text-xs font-bold"
+                      fill={labelInside ? ON_SLATE : undefined}
+                      className={`${labelInside ? '' : 'fill-app-text '}text-xs font-bold`}
                     >
                       {formatPct(bar.turnoutPct)}
                     </text>
                     <text
                       x={x + barWidth / 2}
-                      y={yBase - totalH - 22}
+                      y={labelBottom - 22}
                       textAnchor="middle"
-                      className="fill-app-subtle text-[10px]"
+                      fill={labelInside ? ON_SLATE : undefined}
+                      className={`${labelInside ? '' : 'fill-app-subtle '}text-[10px]`}
                     >
                       {t('turnout')}
                     </text>
-                  </>
+                  </g>
                 )}
 
                 {/* Year label below bar */}

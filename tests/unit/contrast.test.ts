@@ -48,6 +48,7 @@ function pairs(c: Record<string, Rgb>): Pair[] {
     ['dropdown option, highlighted', 'text', 'btn-inactive-hover', TEXT],
     ['active button text', 'on-accent', 'accent', TEXT],
     ['tooltip text', 'tooltip-text', 'tooltip-bg', TEXT],
+    ['turnout label inside the non-voters', 'turnout-on-not-voted', 'turnout-not-voted', TEXT],
     ...surfaces.flatMap((surface): Pair[] => [
       ['turnout: valid votes', 'turnout-valid', surface, GRAPHIC],
       ['turnout: blank votes', 'turnout-blank', surface, GRAPHIC],
@@ -55,7 +56,7 @@ function pairs(c: Record<string, Rgb>): Pair[] {
       ['turnout: non-voters', 'turnout-not-voted', surface, GRAPHIC],
       ['slider track', 'slider-track', surface, GRAPHIC],
       ['slider range and focus outline', 'accent', surface, GRAPHIC],
-      ['dropdown outline, empty seat outline', 'border-strong', surface, GRAPHIC],
+      ['dropdown outline', 'border-strong', surface, GRAPHIC],
     ]),
   ];
   return list.filter(([, foreground, background]) => c[foreground] && c[background]);

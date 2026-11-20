@@ -7,6 +7,7 @@ import {
   buildRibbonPath,
   readableTextColor,
   defaultRange,
+  fillTemplate,
   formatElectionDate,
   formatElectionLabel,
   scaleToFill,
@@ -28,8 +29,12 @@ interface ParliamentDiagramProps {
 
 const NO_ELECTIONS: ElectionYear[] = [];
 
-// Election markers: a theme colour, dark enough in light mode for the 9px label.
+// Election markers: a theme colour, dark enough in light mode for the small label.
 const ELECTION_MARKER_COLOR = 'var(--c-marker)';
+const MARKER_LABEL_PX = 10;
+const MARKER_LABEL_WEIGHT = 600;
+// Room on either side of the marker label inside its pill.
+const MARKER_PADDING_X = 8;
 // The pill behind a marker label; pale enough that the label keeps 4.5:1 (see contrast.test.ts).
 const MARKER_PILL_OPACITY = 0.12;
 
@@ -91,9 +96,15 @@ const LABEL_SPACE = 40;
 // Cabinet name, year in office and, for a cabinet formed after an election, the election marker.
 const HEADER_SPACE = 70;
 const LEGEND_SPACE = 62;
-// The legend sits in the space reserved below the columns; never let the drawing end up
-// narrower than the legend needs, or it gets clipped on small selections.
-const LEGEND_WIDTH = 500;
+// The legend sits in the space reserved below the columns. Its items follow each other at
+// the measured width of their (translated) text, and the drawing is never narrower than
+// the legend, or it gets clipped on small selections.
+const LEGEND_FONT_PX = 10;
+const LEGEND_FONT_WEIGHT = 400;
+const LEGEND_SWATCH_WIDTH = 18;
+const LEGEND_DIVIDER_WIDTH = 28;
+const LEGEND_SYMBOL_GAP = 8;
+const LEGEND_ITEM_GAP = 28;
 const SPLIT_OFFSET = 14;
 
 /** How a party relates to the coalition of a column. */
@@ -371,7 +382,8 @@ interface ParliamentLayout {
   edges:{ block: PartyBlock; next: PartyBlock }[];
   mergeEdges: { from: PartyBlock; to: PartyBlock }[];
   splitEdges: { from: PartyBlock; to: PartyBlock }[];
-  svgWidth: number;
+  /** Width the columns need, margins included; the legend may need more. */
+  columnsWidth: number;
   svgHeight: number;
 }
 
@@ -554,7 +566,6 @@ function buildParliamentLayout(
   });
 
   const columnsWidth = nextX - COLUMN_GAP + LABEL_SPACE;
-  const svgWidth = Math.max(columnsWidth, LEGEND_WIDTH);
   const maxColHeight = Math.max(
     0,
     ...colBlocks.map((list) => {
@@ -568,7 +579,16 @@ function buildParliamentLayout(
   const mergeEdges = collectMergeEdges(colBlocks, parties);
   const splitEdges = collectSplitEdges(colBlocks, parties);
 
-  return {columns, edges, mergeEdges, splitEdges, svgWidth, svgHeight};
+  return {columns, edges, mergeEdges, splitEdges, columnsWidth, svgHeight};
+}
+
+/** Where the legend's items start, and how wide it is, for its translated texts. */
+function legendLayout(tolerating: string, roles: string, election: string): {rolesX: number; width: number} {
+  const measure = (text: string) => measureLabel(text, LEGEND_FONT_PX, LEGEND_FONT_WEIGHT);
+  const rolesX = LEGEND_SWATCH_WIDTH + LEGEND_SYMBOL_GAP + measure(tolerating) + LEGEND_ITEM_GAP;
+  const firstRow = rolesX + LEGEND_DIVIDER_WIDTH + LEGEND_SYMBOL_GAP + measure(roles);
+  const secondRow = LEGEND_SWATCH_WIDTH + LEGEND_SYMBOL_GAP + measure(election);
+  return {rolesX: Math.ceil(rolesX), width: Math.ceil(Math.max(firstRow, secondRow) + 2 * LABEL_SPACE)};
 }
 
 /** Render coalition composition and party lineage across cabinets. */
@@ -612,10 +632,12 @@ export default function ParliamentDiagram({
 
   // Derived layout is memoized so hover updates (local state) do not re-run the
   // effectively O(columns x blocks^2) edge/split computation on every mouse move.
-  const {columns, edges, mergeEdges, splitEdges, svgWidth, svgHeight} = useMemo(
+  const {columns, edges, mergeEdges, splitEdges, columnsWidth, svgHeight} = useMemo(
     () => buildParliamentLayout(coalitions, parties, start, end, now),
     [coalitions, parties, start, end, now]
   );
+  const legend = legendLayout(t('toleratingParty'), t('coalitionOpposition'), t('electionMarkerLegend'));
+  const svgWidth = Math.max(columnsWidth, legend.width);
 
   // Hover highlight set: the hovered party plus its merge lineage. `null` (nothing
   // hovered) means every block is drawn at full opacity.
@@ -716,7 +738,9 @@ export default function ParliamentDiagram({
               fillOpacity={hoveredParty && !isHovered ? 0.08 : 0.4}
               stroke="none"
               style={{transition: 'fill-opacity 0.2s ease'}}
-            />
+            >
+              <title>{fillTemplate(t('ribbonSeats'), {party: next.displayName, from: block.seats, to: next.seats})}</title>
+            </path>
           );
         })}
 
@@ -734,7 +758,9 @@ export default function ParliamentDiagram({
               fillOpacity={hoveredParty && !isHovered ? 0.08 : 0.5}
               stroke="none"
               style={{transition: 'fill-opacity 0.2s ease'}}
-            />
+            >
+              <title>{fillTemplate(t('ribbonMerge'), {from: from.displayName, to: to.displayName})}</title>
+            </path>
           );
         })}
 
@@ -750,6 +776,7 @@ export default function ParliamentDiagram({
             return null;
           }
           const sameColumn = from.columnIndex === to.columnIndex;
+          const splitTitle = <title>{fillTemplate(t('ribbonSplit'), {from: from.displayName, to: to.displayName})}</title>;
           if (sameColumn) {
             const x1 = from.x + from.width;
             const y1 = (ribbon.sourceYTop + ribbon.sourceYBottom) / 2;
@@ -772,7 +799,9 @@ export default function ParliamentDiagram({
                 fill="none"
                 opacity={hoveredParty && !isHovered ? 0.15 : 1}
                 style={{transition: 'all 0.2s ease', strokeLinecap: 'round'}}
-              />
+              >
+                {splitTitle}
+              </path>
             );
           }
           const d = lineageRibbonPath(ribbon);
@@ -784,7 +813,9 @@ export default function ParliamentDiagram({
               fillOpacity={hoveredParty && !isHovered ? 0.12 : 0.55}
               stroke="none"
               style={{transition: 'fill-opacity 0.2s ease'}}
-            />
+            >
+              {splitTitle}
+            </path>
           );
         })}
 
@@ -792,7 +823,10 @@ export default function ParliamentDiagram({
         {columns.map(({coalition, x: columnX, width: columnWidth, blocks: list, dividers}, colIndex) => {
           const columnKey = `${coalition.name}-${coalition.inauguration}`;
           const columnCenter = columnX + columnWidth / 2;
-          const markerWidth = Math.max(columnWidth, MIN_MARKER_WIDTH) + 16;
+          const markerText = electionLabel(coalition.electionYear ?? '');
+          // As wide as the column, and always wide enough for its label.
+          const markerTextWidth = measureLabel(markerText, MARKER_LABEL_PX, MARKER_LABEL_WEIGHT);
+          const markerWidth = Math.max(columnWidth, MIN_MARKER_WIDTH, markerTextWidth) + 2 * MARKER_PADDING_X;
           // A short cabinet has a narrow column: shorten its name to the room up to its neighbours.
           const headerName = truncateToWidth(coalition.name, 14, columnWidth + COLUMN_GAP - 6, 700);
           const startsAfterElection = electionStarts.has(coalition) && coalition.electionYear !== undefined;
@@ -801,7 +835,7 @@ export default function ParliamentDiagram({
             <g key={columnKey}>
               {startsAfterElection && (
                 <g className="pointer-events-none">
-                  <title>{electionLabel(coalition.electionYear ?? '')}</title>
+                  <title>{markerText}</title>
                   {/* A new parliament starts here: a line between the columns, except before the first. */}
                   {colIndex > 0 && (
                     <line
@@ -832,9 +866,10 @@ export default function ParliamentDiagram({
                     dy="0.35em"
                     textAnchor="middle"
                     fill={ELECTION_MARKER_COLOR}
-                    className="text-[9px] font-semibold"
+                    fontSize={MARKER_LABEL_PX}
+                    fontWeight={MARKER_LABEL_WEIGHT}
                   >
-                    {electionLabel(coalition.electionYear ?? '')}
+                    {markerText}
                   </text>
                 </g>
               )}
@@ -933,27 +968,35 @@ export default function ParliamentDiagram({
         {/* Legend for the role vocabulary, drawn in the space reserved below the columns */}
         <g transform={`translate(${LABEL_SPACE}, ${svgHeight - 30})`} className="pointer-events-none">
           <rect
-            width={18}
+            width={LEGEND_SWATCH_WIDTH}
             height={11}
             rx={2}
-            fill="#6b7280"
+            fill="var(--c-border-strong)"
             fillOpacity={0.35}
-            stroke="#6b7280"
+            stroke="var(--c-border-strong)"
             strokeWidth={2}
             strokeDasharray="4 3"
           />
-          <text x={26} y={10} className="fill-app-muted text-[10px]">
+          <text x={LEGEND_SWATCH_WIDTH + LEGEND_SYMBOL_GAP} y={10} className="fill-app-muted text-[10px]">
             {t('toleratingParty')}
           </text>
 
-          <line x1={232} x2={260} y1={5} y2={5} stroke="var(--c-divider-line)" strokeWidth={2} strokeDasharray="4 4"/>
-          <text x={268} y={10} className="fill-app-muted text-[10px]">
+          <line
+            x1={legend.rolesX}
+            x2={legend.rolesX + LEGEND_DIVIDER_WIDTH}
+            y1={5}
+            y2={5}
+            stroke="var(--c-divider-line)"
+            strokeWidth={2}
+            strokeDasharray="4 4"
+          />
+          <text x={legend.rolesX + LEGEND_DIVIDER_WIDTH + LEGEND_SYMBOL_GAP} y={10} className="fill-app-muted text-[10px]">
             {t('coalitionOpposition')}
           </text>
         </g>
         <g transform={`translate(${LABEL_SPACE}, ${svgHeight - 12})`} className="pointer-events-none">
-          <rect width={18} height={11} rx={5.5} fill={ELECTION_MARKER_COLOR} fillOpacity={MARKER_PILL_OPACITY} stroke={ELECTION_MARKER_COLOR} strokeOpacity={0.6}/>
-          <text x={26} y={10} className="fill-app-muted text-[10px]">
+          <rect width={LEGEND_SWATCH_WIDTH} height={11} rx={5.5} fill={ELECTION_MARKER_COLOR} fillOpacity={MARKER_PILL_OPACITY} stroke={ELECTION_MARKER_COLOR} strokeOpacity={0.6}/>
+          <text x={LEGEND_SWATCH_WIDTH + LEGEND_SYMBOL_GAP} y={10} className="fill-app-muted text-[10px]">
             {t('electionMarkerLegend')}
           </text>
         </g>

@@ -10,6 +10,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Coalition explorer: a line in the chamber shows where the chosen seats reach a majority; it runs between the seats.
+- Parliament: the flows between cabinets name the seats before and after, and the mergers and splits they show.
+
+### Changed
+
+- Voter movements: small parties are drawn tall enough for their names, so the labels no longer overlap, and the
+  chart grows with the number of parties. Labels stay readable where they lie on a flow. Pointing at a party
+  highlights it and its flows in every election; pointing at a flow makes the others fade.
+- Turnout:
+  - The axis shows round values (0, 5M, 10M) and counts people, since non-voters are not votes.
+  - A line on each bar marks where voters end and non-voters begin, with the turnout written right above it.
+  - The stripes for combined blank and invalid votes are easier to see, and only the ends of a bar are rounded.
+- Parliament: the legend items follow each other at the width of their text, so they no longer overlap, and the
+  election labels above the columns are larger.
+- Coalition explorer: seats of parties that are not chosen show a pale tint of the party colour, and the middle of
+  the chamber shows the chosen seats out of the whole parliament.
+- Toggle buttons tell screen readers whether they are on.
+
 ## [1.2.0] - 2026-11-20
 
 ### Added
