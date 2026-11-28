@@ -1,0 +1,11 @@
+# Inflow composition from a panel survey: for each party, its 2024 Chamber voters by their 2019
+# vote (weighted respondent counts, NotLikeUs appendix tables A3 and A4), as published but turned
+# into shares. Flanders and Wallonia only; PVDA-PTB combines both regions, weighted by its 2024
+# votes there (355,231 and 246,211). 'Don't know / first-time voter' is left out; 'other, blank,
+# abstain' in 2019 is split between other parties and non-voters by the national 2019 result.
+# 'Other, blank, abstain' in 2024 has no breakdown of its own.
+source:
+  name: >-
+    NotLikeUs (Walgrave, Pilet, Lefevere, Eck & Jacobs), Voter shifts 2019–2024
+    and during the 2024 campaign, media note of 6 September 2024
+  url: https://notlikeus.be/wp-content/uploads/2024/09/20240909_MediaNote_SwitchingVoters_with-appendix.pdf

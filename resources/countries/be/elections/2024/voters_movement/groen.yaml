@@ -1,0 +1,11 @@
+party: groen
+vote_last_election_in_percentile:
+  groen: 64.7
+  vooruit: 12.9
+  pvda: 10.8
+  open_vld: 4.3
+  cdv: 2.9
+  nva: 2.2
+  not_voted: 1.3
+  vb: 0.7
+  other: 0.2

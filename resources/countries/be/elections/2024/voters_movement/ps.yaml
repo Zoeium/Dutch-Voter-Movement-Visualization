@@ -1,0 +1,11 @@
+party: ps
+vote_last_election_in_percentile:
+  ps: 75.7
+  ecolo: 7.3
+  pvda: 6
+  not_voted: 6
+  mr: 1.8
+  defi: 0.9
+  les_engages: 0.9
+  other: 0.9
+  pp: 0.5

@@ -1,0 +1,11 @@
+party: nva
+vote_last_election_in_percentile:
+  nva: 76.6
+  open_vld: 8.5
+  vb: 5.1
+  groen: 2.9
+  cdv: 2.2
+  vooruit: 1.8
+  pvda: 1.5
+  not_voted: 1.3
+  other: 0.2

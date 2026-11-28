@@ -1,0 +1,10 @@
+party: defi
+vote_last_election_in_percentile:
+  not_voted: 41.8
+  defi: 21.7
+  ecolo: 8.7
+  ps: 8.7
+  other: 6.1
+  mr: 4.3
+  pvda: 4.3
+  pp: 4.3

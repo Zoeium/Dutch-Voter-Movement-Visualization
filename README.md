@@ -18,7 +18,8 @@ To put the Dutch results in perspective, the app also covers the United Kingdom,
 ## What the app shows
 
 - **Voter movements:** where each party's voters came from and went to between elections, for all parties at once or
-  focused on a single party. Available for every country except France, for the elections listed below.
+  focused on a single party. Available for every country except France, Denmark and Norway, for the elections listed
+  below.
 - **Turnout:** for every election, how the electorate splits into valid votes, blank and invalid votes, and people who
   did not vote.
 - **Parliament:** how the seats in parliament were divided under each cabinet or government, and how parties merged,
@@ -107,6 +108,9 @@ The app covers ten countries, chosen with the "Election data" selector in the he
   "did not vote" counts the registered voters who stayed away. In 1946 only men could vote.
 - **Governments** from Spaak II (1946) to De Wever (2025), named and numbered as in the Dutch-language list of
   Belgian governments.
+- **Voter movements** for 2019 to 2024, from the NotLikeUs panel survey (University of Antwerp, ULB and others): each
+  party's 2024 voters by their 2019 vote, for Flanders and Wallonia; Brussels is not covered. Voters who did not
+  remember their 2019 vote or could not vote then are left out. The survey is small for DéFI (23 respondents).
 - The Christian democrats (1968–1971), socialists (1978) and liberals (1972–1977) split into Flemish and
   French-speaking parties. Until each split, they are shown as one national party. Renamed parties keep one entry:
   CVP became CD&V; PSC became cdH and then Les Engagés; SP became sp.a and then Vooruit; PRL became MR; FDF became
@@ -133,7 +137,7 @@ The app covers ten countries, chosen with the "Election data" selector in the he
 For Germany, Sweden, France, Spain, Italy, Belgium, Denmark and Norway, parties that never won a seat or 1% of the
 vote are grouped as "other parties". No voter movements are available for France: the published figures compare a
 legislative election with a presidential or European one, or are voting intentions before the election. Voter
-movements for Belgium, Denmark and Norway have not been added yet.
+movements for Denmark and Norway have not been added yet.
 
 Every source is listed in the app itself, under "Sources" at the bottom of the page.
 

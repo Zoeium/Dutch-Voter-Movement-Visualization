@@ -1,0 +1,11 @@
+party: cdv
+vote_last_election_in_percentile:
+  cdv: 63.4
+  nva: 10.3
+  open_vld: 9.9
+  groen: 7.4
+  vooruit: 3.7
+  pvda: 2.9
+  vb: 2.1
+  not_voted: 0.4
+  other: 0.1

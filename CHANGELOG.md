@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows
 
 - Election results and governments for Belgium (1946–2024, Spaak II to De Wever), Denmark (1945–2026, Kristensen to
   Frederiksen III) and Norway (1945–2025, Gerhardsen II to Støre).
+- Voter movements for Belgium from 2019 to 2024 (Flanders and Wallonia).
 - Coalition explorer: a line in the chamber shows where the chosen seats reach a majority; it runs between the seats.
 - Parliament: the flows between cabinets name the seats before and after, and the mergers and splits they show.
 

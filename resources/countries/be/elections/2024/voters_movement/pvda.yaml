@@ -1,0 +1,17 @@
+party: pvda
+vote_last_election_in_percentile:
+  pvda: 52.5
+  vooruit: 9.3
+  groen: 8.9
+  not_voted: 5
+  vb: 4.1
+  ps: 4
+  les_engages: 3.2
+  mr: 2.8
+  open_vld: 2.7
+  cdv: 2.4
+  ecolo: 1.2
+  pp: 1.2
+  defi: 1.2
+  other: 0.7
+  nva: 0.7
