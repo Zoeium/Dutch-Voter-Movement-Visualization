@@ -1,0 +1,23 @@
+name: Hartling
+inauguration: 1973-12-19
+coalition:
+  - v
+support:
+  - b
+  - c
+  - cd
+  - kd
+seats:
+  a: 46
+  z: 28
+  v: 22
+  b: 20
+  c: 16
+  cd: 14
+  f: 11
+  kd: 7
+  dkp: 6
+  e: 5
+  independents: 2
+  fo_javn: 1
+  fo_tjod: 1

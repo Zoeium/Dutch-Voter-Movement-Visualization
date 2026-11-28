@@ -1,0 +1,6 @@
+party: cdv_nva
+display_name: CD&V–N-VA (kartel)
+color: '#F6B531'
+alliance_of:
+  - cdv
+  - nva

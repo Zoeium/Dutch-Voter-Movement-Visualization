@@ -1,0 +1,34 @@
+date: 2022-11-01
+source:
+  name: 'Wikipedia: 2022 Danish general election'
+  url: https://en.wikipedia.org/wiki/2022_Danish_general_election
+electorate: 4348740
+not_voted: 709245
+total_votes: 3639495
+non_valid_votes: 12869
+blanco_votes: 46272
+valid_votes: 3580354
+parties_votes:
+  a: 971995
+  v: 470546
+  m: 327699
+  f: 293186
+  dd: 286796
+  la: 278656
+  c: 194820
+  el: 181452
+  b: 133931
+  nb: 129524
+  alt: 117567
+  o: 93428
+  kd: 18276
+  fo_samb: 8198
+  fo_javn: 7659
+  gl_siumut: 7424
+  fo_tjod: 4927
+  gl_ia: 4852
+  independents: 4288
+  fo_folk: 4222
+  gl_naleraq: 2416
+  gl_atassut: 720
+  other: 37772

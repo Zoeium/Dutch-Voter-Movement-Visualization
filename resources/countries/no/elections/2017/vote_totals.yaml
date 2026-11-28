@@ -1,0 +1,24 @@
+date: 2017-09-11
+source:
+  name: 'Wikipedia: 2017 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/2017_Norwegian_parliamentary_election
+electorate: 3765245
+not_voted: 814714
+total_votes: 2950531
+non_valid_votes_and_blanco_votes: 23695
+valid_votes: 2926836
+parties_votes:
+  ap: 800947
+  h: 732895
+  frp: 444681
+  sp: 302017
+  sv: 176222
+  v: 127910
+  krf: 122797
+  mdg: 94788
+  r: 70522
+  pp: 12855
+  demokratene: 3830
+  kp: 2467
+  nkp: 309
+  other: 34596

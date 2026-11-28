@@ -1,0 +1,31 @@
+date: 1988-05-10
+source:
+  name: 'Wikipedia: 1988 Danish general election'
+  url: https://en.wikipedia.org/wiki/1988_Danish_general_election
+electorate: 3982913
+not_voted: 585082
+total_votes: 3397831
+non_valid_votes_and_blanco_votes: 24791
+valid_votes: 3373040
+parties_votes:
+  a: 992682
+  c: 642048
+  f: 433261
+  v: 394190
+  z: 298132
+  b: 185707
+  cd: 155464
+  kd: 68047
+  fk: 63263
+  groenne: 44960
+  dkp: 27439
+  vs: 20303
+  gl_siumut: 8415
+  gl_atassut: 8135
+  fo_folk: 5655
+  fo_samb: 5597
+  fo_javn: 4861
+  fo_tjod: 4690
+  independents: 3633
+  gl_ia: 3628
+  other: 2930

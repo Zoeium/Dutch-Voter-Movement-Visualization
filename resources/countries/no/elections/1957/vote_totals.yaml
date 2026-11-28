@@ -1,0 +1,18 @@
+date: 1957-10-07
+source:
+  name: 'Wikipedia: 1957 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1957_Norwegian_parliamentary_election
+electorate: 2298376
+not_voted: 498239
+total_votes: 1800137
+non_valid_votes_and_blanco_votes: 9027
+valid_votes: 1791110
+parties_votes:
+  ap: 865675
+  h: 301395
+  krf: 183243
+  v: 171407
+  sp: 154761
+  nkp: 60060
+  fellesliste: 51360
+  other: 3209

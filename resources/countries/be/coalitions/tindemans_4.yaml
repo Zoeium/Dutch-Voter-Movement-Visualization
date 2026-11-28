@@ -1,0 +1,19 @@
+name: Tindemans IV
+inauguration: 1977-06-03
+coalition:
+  - cdv
+  - les_engages
+  - bsp_psb
+  - vu
+  - defi
+seats:
+  bsp_psb: 61
+  cdv: 56
+  les_engages: 24
+  vu: 20
+  open_vld: 17
+  mr: 16
+  defi: 11
+  rw: 4
+  kpb: 2
+  psb_rw: 1

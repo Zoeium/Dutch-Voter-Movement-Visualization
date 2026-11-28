@@ -1,0 +1,26 @@
+date: 1994-09-21
+source:
+  name: 'Wikipedia: 1994 Danish general election'
+  url: https://en.wikipedia.org/wiki/1994_Danish_general_election
+electorate: 4057849
+not_voted: 655574
+total_votes: 3402275
+non_valid_votes_and_blanco_votes: 33908
+valid_votes: 3368367
+parties_votes:
+  a: 1150048
+  v: 775176
+  c: 499845
+  f: 242398
+  z: 214057
+  b: 152701
+  el: 104701
+  cd: 94496
+  kd: 61507
+  independents: 46288
+  gl_atassut: 7501
+  fo_samb: 4304
+  fo_folk: 4159
+  fo_javn: 3729
+  fo_tjod: 1798
+  other: 5659

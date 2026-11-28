@@ -1,0 +1,13 @@
+name: G. Eyskens IV
+inauguration: 1968-06-17
+coalition:
+  - cvp_psc
+  - bsp_psb
+seats:
+  cvp_psc: 69
+  bsp_psb: 59
+  pvv_plp: 47
+  vu: 20
+  defi: 6
+  rw: 6
+  kpb: 5

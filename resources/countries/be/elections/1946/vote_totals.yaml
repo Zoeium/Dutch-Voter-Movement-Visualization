@@ -1,0 +1,17 @@
+date: 1946-02-17
+source:
+  name: 'Wikipedia: 1946 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1946_Belgian_federal_election
+electorate: 2724796
+not_voted: 264187
+total_votes: 2460609
+non_valid_votes_and_blanco_votes: 94971
+valid_votes: 2365638
+parties_votes:
+  cvp_psc: 1006293
+  bsp_psb: 746738
+  kpb: 300099
+  lp: 211143
+  udb: 51095
+  lib_soc: 37844
+  other: 12426

@@ -1,0 +1,20 @@
+date: 1950-09-05
+source:
+  name: 'Wikipedia: 1950 Danish general election'
+  url: https://en.wikipedia.org/wiki/1950_Danish_general_election
+electorate: 2532702
+not_voted: 469113
+total_votes: 2063589
+non_valid_votes_and_blanco_votes: 5644
+valid_votes: 2057945
+parties_votes:
+  a: 813224
+  v: 438188
+  c: 365236
+  e: 168784
+  b: 167969
+  dkp: 94523
+  slesvig: 6406
+  fo_samb: 1686
+  fo_javn: 1394
+  other: 535

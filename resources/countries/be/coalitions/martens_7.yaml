@@ -1,0 +1,20 @@
+name: Martens VII
+inauguration: 1987-10-21
+coalition:
+  - cdv
+  - les_engages
+  - open_vld
+  - mr
+seats:
+  cdv: 49
+  ps: 35
+  vooruit: 32
+  mr: 24
+  open_vld: 22
+  les_engages: 20
+  vu: 16
+  ecolo: 5
+  groen: 4
+  defi: 3
+  vb: 1
+  udrt: 1

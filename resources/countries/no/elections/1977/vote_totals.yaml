@@ -1,0 +1,22 @@
+date: 1977-09-11
+source:
+  name: 'Wikipedia: 1977 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1977_Norwegian_parliamentary_election
+electorate: 2780190
+not_voted: 475694
+total_votes: 2304496
+non_valid_votes_and_blanco_votes: 3386
+valid_votes: 2301110
+parties_votes:
+  ap: 972434
+  h: 563783
+  krf: 224355
+  sp: 184087
+  fellesliste: 111412
+  sv: 96248
+  v: 54243
+  frp: 43351
+  dnf: 22524
+  rv: 14515
+  nkp: 8448
+  other: 5710

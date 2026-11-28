@@ -1,0 +1,5 @@
+party: demokratene
+display_name: Demokratene
+color: '#2F4F7F'
+split_off:
+  - frp

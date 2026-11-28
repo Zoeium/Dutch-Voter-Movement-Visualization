@@ -1,0 +1,24 @@
+date: 2007-06-10
+source:
+  name: 'Wikipedia: 2007 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/2007_Belgian_federal_election
+electorate: 7720796
+not_voted: 688719
+total_votes: 7032077
+non_valid_votes_and_blanco_votes: 360717
+valid_votes: 6671360
+parties_votes:
+  cdv_nva: 1234950
+  mr: 835073
+  vb: 799844
+  open_vld: 789445
+  ps: 724787
+  spa_spirit: 684390
+  les_engages: 404077
+  ecolo: 340378
+  ldd: 268648
+  groen: 265828
+  fn: 131385
+  pvda: 56167
+  vivant: 5742
+  other: 130646

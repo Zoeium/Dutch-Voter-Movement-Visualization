@@ -1,0 +1,24 @@
+name: Schlüter II
+inauguration: 1987-09-10
+coalition:
+  - c
+  - v
+  - cd
+  - kd
+support:
+  - z
+  - b
+seats:
+  a: 54
+  c: 38
+  f: 27
+  v: 19
+  b: 11
+  cd: 9
+  z: 9
+  kd: 4
+  fk: 4
+  fo_folk: 1
+  fo_javn: 1
+  gl_siumut: 1
+  gl_atassut: 1

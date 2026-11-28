@@ -1,0 +1,25 @@
+date: 1964-09-22
+source:
+  name: 'Wikipedia: 1964 Danish general election'
+  url: https://en.wikipedia.org/wiki/1964_Danish_general_election
+electorate: 3126547
+not_voted: 466699
+total_votes: 2659848
+non_valid_votes_and_blanco_votes: 9625
+valid_votes: 2650223
+parties_votes:
+  a: 1103667
+  v: 547770
+  c: 527798
+  f: 151697
+  b: 139702
+  uaf: 65756
+  e: 34258
+  dkp: 32390
+  ds: 9747
+  slesvig: 9274
+  independents: 8587
+  fo_javn: 4133
+  fo_samb: 3121
+  fo_folk: 2622
+  other: 9701

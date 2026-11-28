@@ -1,0 +1,13 @@
+name: Lefèvre
+inauguration: 1961-04-25
+coalition:
+  - cvp_psc
+  - bsp_psb
+seats:
+  cvp_psc: 96
+  bsp_psb: 84
+  lp: 20
+  vu: 5
+  kpb: 5
+  rn: 1
+  independents: 1

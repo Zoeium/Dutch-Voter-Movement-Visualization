@@ -1,0 +1,19 @@
+name: Martens IX
+inauguration: 1991-09-29
+coalition:
+  - cdv
+  - les_engages
+  - vooruit
+  - ps
+seats:
+  cdv: 43
+  ps: 40
+  vooruit: 32
+  open_vld: 25
+  mr: 23
+  les_engages: 19
+  vu: 16
+  groen: 6
+  ecolo: 3
+  defi: 3
+  vb: 2

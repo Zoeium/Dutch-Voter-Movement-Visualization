@@ -1,0 +1,19 @@
+date: 1961-09-11
+source:
+  name: 'Wikipedia: 1961 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1961_Norwegian_parliamentary_election
+electorate: 2340495
+not_voted: 490011
+total_votes: 1850484
+non_valid_votes_and_blanco_votes: 10323
+valid_votes: 1840161
+parties_votes:
+  ap: 860526
+  h: 354369
+  krf: 171451
+  v: 132429
+  sp: 125643
+  fellesliste: 95231
+  nkp: 53678
+  sf: 43996
+  other: 2838

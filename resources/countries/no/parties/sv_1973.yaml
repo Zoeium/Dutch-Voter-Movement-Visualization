@@ -1,0 +1,6 @@
+party: sv_1973
+display_name: Sosialistisk Valgforbund
+color: '#C0407A'
+alliance_of:
+  - sf
+  - nkp

@@ -1,0 +1,29 @@
+date: 2001-11-20
+source:
+  name: 'Wikipedia: 2001 Danish general election'
+  url: https://en.wikipedia.org/wiki/2001_Danish_general_election
+electorate: 4070773
+not_voted: 535541
+total_votes: 3535232
+non_valid_votes_and_blanco_votes: 35911
+valid_votes: 3499321
+parties_votes:
+  v: 1077858
+  a: 1003323
+  o: 413987
+  c: 312770
+  f: 219842
+  b: 179023
+  el: 82685
+  kd: 78793
+  cd: 61031
+  z: 19340
+  fo_samb: 7208
+  gl_ia: 7172
+  fo_tjod: 6578
+  fo_javn: 6187
+  gl_siumut: 6033
+  independents: 5933
+  fo_folk: 5417
+  gl_atassut: 5138
+  other: 1003

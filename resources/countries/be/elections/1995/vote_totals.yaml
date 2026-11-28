@@ -1,0 +1,23 @@
+date: 1995-05-21
+source:
+  name: 'Wikipedia: 1995 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1995_Belgian_federal_election
+electorate: 7199440
+not_voted: 637291
+total_votes: 6562149
+non_valid_votes_and_blanco_votes: 490098
+valid_votes: 6072051
+parties_votes:
+  cdv: 1042933
+  open_vld: 798363
+  vooruit: 762444
+  ps: 720819
+  prl_fdf: 623250
+  vb: 475677
+  les_engages: 469101
+  vu: 283516
+  groen: 269058
+  ecolo: 243362
+  fn: 138496
+  pvda: 37099
+  other: 207933

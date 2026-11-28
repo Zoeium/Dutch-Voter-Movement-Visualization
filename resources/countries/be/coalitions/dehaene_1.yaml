@@ -1,0 +1,21 @@
+name: Dehaene I
+inauguration: 1992-03-07
+coalition:
+  - cdv
+  - les_engages
+  - vooruit
+  - ps
+seats:
+  cdv: 39
+  ps: 35
+  vooruit: 28
+  open_vld: 26
+  mr: 20
+  les_engages: 18
+  vb: 12
+  vu: 10
+  ecolo: 10
+  groen: 7
+  rossem: 3
+  defi: 3
+  fn: 1

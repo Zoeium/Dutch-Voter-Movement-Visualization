@@ -1,0 +1,14 @@
+name: Stoltenberg II
+inauguration: 2009-09-14
+coalition:
+  - ap
+  - sv
+  - sp
+seats:
+  ap: 64
+  frp: 41
+  h: 30
+  sv: 11
+  sp: 11
+  krf: 10
+  v: 2

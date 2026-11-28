@@ -1,0 +1,33 @@
+date: 2026-03-24
+source:
+  name: 'Wikipedia: 2026 Danish general election'
+  url: https://en.wikipedia.org/wiki/2026_Danish_general_election
+electorate: 4383336
+not_voted: 718723
+total_votes: 3664613
+non_valid_votes: 9277
+blanco_votes: 37597
+valid_votes: 3617739
+parties_votes:
+  a: 779252
+  f: 413306
+  v: 361689
+  la: 334421
+  o: 324518
+  m: 274775
+  c: 270749
+  el: 226037
+  b: 207442
+  dd: 205302
+  alt: 91770
+  borgernes: 75928
+  fo_javn: 13088
+  fo_samb: 7342
+  gl_ia: 6133
+  gl_naleraq: 5268
+  fo_folk: 4383
+  fo_tjod: 3891
+  gl_siumut: 3515
+  independents: 2436
+  gl_atassut: 2290
+  other: 4204

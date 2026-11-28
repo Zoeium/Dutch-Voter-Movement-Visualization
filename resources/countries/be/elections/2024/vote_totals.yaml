@@ -1,0 +1,23 @@
+date: 2024-06-09
+source:
+  name: 'Wikipedia: 2024 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/2024_Belgian_federal_election
+electorate: 8368029
+not_voted: 966546
+total_votes: 7401483
+non_valid_votes_and_blanco_votes: 416577
+valid_votes: 6984906
+parties_votes:
+  nva: 1167061
+  vb: 961601
+  mr: 716934
+  pvda: 688369
+  vooruit: 566436
+  ps: 561602
+  cdv: 557392
+  les_engages: 472755
+  open_vld: 380659
+  groen: 324608
+  ecolo: 204438
+  defi: 84024
+  other: 299027

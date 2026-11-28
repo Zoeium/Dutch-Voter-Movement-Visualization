@@ -1,0 +1,25 @@
+date: 1971-09-21
+source:
+  name: 'Wikipedia: 1971 Danish general election'
+  url: https://en.wikipedia.org/wiki/1971_Danish_general_election
+electorate: 3369368
+not_voted: 444727
+total_votes: 2924641
+non_valid_votes_and_blanco_votes: 20468
+valid_votes: 2904173
+parties_votes:
+  a: 1074777
+  c: 481335
+  v: 450904
+  b: 413620
+  f: 262756
+  kd: 57072
+  e: 50231
+  vs: 45979
+  dkp: 39564
+  independents: 10477
+  slesvig: 6743
+  fo_javn: 4170
+  fo_samb: 2855
+  fo_folk: 2680
+  other: 1010

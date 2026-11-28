@@ -1,0 +1,24 @@
+date: 2025-09-08
+source:
+  name: 'Wikipedia: 2025 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/2025_Norwegian_parliamentary_election
+electorate: 4059218
+not_voted: 807390
+total_votes: 3251828
+non_valid_votes: 5510
+blanco_votes: 26430
+valid_votes: 3219888
+parties_votes:
+  ap: 902296
+  frp: 767903
+  h: 471602
+  sv: 181192
+  sp: 179994
+  r: 171342
+  mdg: 152782
+  krf: 135230
+  v: 118941
+  pp: 26839
+  pf: 4174
+  nkp: 50
+  other: 107543

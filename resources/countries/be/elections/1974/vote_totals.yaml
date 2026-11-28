@@ -1,0 +1,21 @@
+date: 1974-03-10
+source:
+  name: 'Wikipedia: 1974 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1974_Belgian_federal_election
+electorate: 6323027
+not_voted: 611388
+total_votes: 5711639
+non_valid_votes_and_blanco_votes: 453108
+valid_votes: 5258531
+parties_votes:
+  bsp_psb: 1401725
+  cdv: 1222646
+  pvv_plp: 798818
+  vu: 536287
+  les_engages: 478209
+  defi: 301303
+  rw: 269455
+  kpb: 107481
+  udp: 58527
+  pvda: 19794
+  other: 64286

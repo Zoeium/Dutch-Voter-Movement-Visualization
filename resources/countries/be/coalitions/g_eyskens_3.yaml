@@ -1,0 +1,12 @@
+name: G. Eyskens III
+inauguration: 1958-11-06
+coalition:
+  - cvp_psc
+  - lp
+seats:
+  cvp_psc: 104
+  bsp_psb: 80
+  lp: 20
+  lib_soc: 5
+  kpb: 2
+  vu: 1

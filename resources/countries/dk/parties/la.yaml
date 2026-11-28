@@ -1,0 +1,5 @@
+party: la
+display_name: Liberal Alliance (Ny Alliance)
+color: '#00B0CA'
+split_off:
+  - b

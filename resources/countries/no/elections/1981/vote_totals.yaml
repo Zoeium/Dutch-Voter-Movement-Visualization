@@ -1,0 +1,22 @@
+date: 1981-09-13
+source:
+  name: 'Wikipedia: 1981 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1981_Norwegian_parliamentary_election
+electorate: 3003093
+not_voted: 540885
+total_votes: 2462208
+non_valid_votes_and_blanco_votes: 3387
+valid_votes: 2458821
+parties_votes:
+  ap: 914749
+  h: 780372
+  krf: 219179
+  sv: 121561
+  frp: 109564
+  sp: 103753
+  fellesliste: 88969
+  v: 79064
+  rv: 17844
+  dnf: 13344
+  nkp: 6673
+  other: 3749

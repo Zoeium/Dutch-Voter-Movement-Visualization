@@ -1,0 +1,33 @@
+date: 2019-06-05
+source:
+  name: 'Wikipedia: 2019 Danish general election'
+  url: https://en.wikipedia.org/wiki/2019_Danish_general_election
+electorate: 4298145
+not_voted: 681844
+total_votes: 3616301
+non_valid_votes: 10824
+blanco_votes: 27782
+valid_votes: 3577695
+parties_votes:
+  a: 914882
+  v: 826161
+  o: 308513
+  b: 304714
+  f: 272304
+  el: 245100
+  c: 233865
+  alt: 104278
+  nb: 83201
+  la: 82270
+  sk: 63114
+  kd: 60944
+  fo_samb: 7360
+  gl_ia: 6867
+  fo_javn: 6640
+  fo_folk: 6181
+  gl_siumut: 6063
+  fo_tjod: 4832
+  independents: 2774
+  gl_naleraq: 1564
+  gl_atassut: 1098
+  other: 34970

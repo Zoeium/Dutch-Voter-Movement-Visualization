@@ -1,0 +1,27 @@
+date: 1987-12-13
+source:
+  name: 'Wikipedia: 1987 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1987_Belgian_federal_election
+electorate: 7044211
+not_voted: 467164
+total_votes: 6577047
+non_valid_votes_and_blanco_votes: 431840
+valid_votes: 6145207
+parties_votes:
+  cdv: 1195363
+  ps: 961361
+  vooruit: 915432
+  open_vld: 709758
+  mr: 577959
+  vu: 495120
+  les_engages: 491908
+  groen: 275437
+  ecolo: 157988
+  vb: 116534
+  defi: 71338
+  kpb: 51046
+  pvda: 45218
+  rw: 12391
+  fn: 7596
+  udrt: 6452
+  other: 54306

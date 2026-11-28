@@ -1,0 +1,23 @@
+date: 1960-11-15
+source:
+  name: 'Wikipedia: 1960 Danish general election'
+  url: https://en.wikipedia.org/wiki/1960_Danish_general_election
+electorate: 2874430
+not_voted: 415035
+total_votes: 2459395
+non_valid_votes_and_blanco_votes: 8115
+valid_votes: 2451280
+parties_votes:
+  a: 1023794
+  v: 512041
+  c: 435764
+  f: 149440
+  b: 140979
+  uaf: 81134
+  e: 52330
+  dkp: 27298
+  independents: 11181
+  slesvig: 9058
+  fo_javn: 3712
+  fo_samb: 2391
+  fo_folk: 2158

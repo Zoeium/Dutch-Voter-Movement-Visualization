@@ -1,0 +1,17 @@
+date: 1958-06-01
+source:
+  name: 'Wikipedia: 1958 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1958_Belgian_federal_election
+electorate: 5954858
+not_voted: 379731
+total_votes: 5575127
+non_valid_votes_and_blanco_votes: 272774
+valid_votes: 5302353
+parties_votes:
+  cvp_psc: 2465549
+  bsp_psb: 1897646
+  lp: 585999
+  lib_soc: 111284
+  vu: 104823
+  kpb: 100145
+  other: 36907

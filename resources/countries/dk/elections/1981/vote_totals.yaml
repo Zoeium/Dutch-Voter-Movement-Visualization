@@ -1,0 +1,29 @@
+date: 1981-12-08
+source:
+  name: 'Wikipedia: 1981 Danish general election'
+  url: https://en.wikipedia.org/wiki/1981_Danish_general_election
+electorate: 3837926
+not_voted: 657983
+total_votes: 3179943
+non_valid_votes_and_blanco_votes: 20885
+valid_votes: 3159058
+parties_votes:
+  a: 1026726
+  c: 451478
+  f: 353373
+  v: 353280
+  z: 278383
+  cd: 258522
+  b: 160053
+  vs: 82711
+  kd: 72174
+  e: 45174
+  dkp: 34625
+  gl_atassut: 9223
+  gl_siumut: 7126
+  fo_samb: 4393
+  fo_javn: 4070
+  fo_tjod: 3441
+  independents: 3336
+  fo_folk: 3073
+  other: 7897

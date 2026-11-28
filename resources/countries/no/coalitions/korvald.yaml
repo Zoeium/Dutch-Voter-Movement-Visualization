@@ -1,0 +1,12 @@
+name: Korvald
+inauguration: 1972-10-18
+coalition:
+  - krf
+  - sp
+  - v
+seats:
+  ap: 74
+  h: 29
+  sp: 20
+  krf: 14
+  v: 13

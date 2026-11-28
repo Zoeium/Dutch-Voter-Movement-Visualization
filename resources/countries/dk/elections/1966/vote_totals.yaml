@@ -1,0 +1,23 @@
+date: 1966-11-22
+source:
+  name: 'Wikipedia: 1966 Danish general election'
+  url: https://en.wikipedia.org/wiki/1966_Danish_general_election
+electorate: 3195395
+not_voted: 375805
+total_votes: 2819590
+non_valid_votes_and_blanco_votes: 8479
+valid_votes: 2811111
+parties_votes:
+  a: 1068911
+  v: 539027
+  c: 522028
+  f: 304437
+  b: 203858
+  lc: 69180
+  uaf: 44994
+  dkp: 21553
+  e: 19905
+  independents: 6649
+  fo_javn: 3864
+  fo_folk: 3549
+  fo_samb: 3156

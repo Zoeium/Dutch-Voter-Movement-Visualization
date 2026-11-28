@@ -1,0 +1,29 @@
+date: 1979-10-23
+source:
+  name: 'Wikipedia: 1979 Danish general election'
+  url: https://en.wikipedia.org/wiki/1979_Danish_general_election
+electorate: 3789543
+not_voted: 561225
+total_votes: 3228318
+non_valid_votes_and_blanco_votes: 24380
+valid_votes: 3203938
+parties_votes:
+  a: 1213456
+  v: 396484
+  c: 395653
+  z: 349243
+  f: 187284
+  b: 172365
+  vs: 116047
+  cd: 102132
+  e: 83238
+  kd: 82133
+  dkp: 58901
+  gl_atassut: 6390
+  gl_siumut: 6273
+  fo_samb: 5700
+  fo_javn: 4435
+  fo_tjod: 3886
+  fo_folk: 3005
+  independents: 996
+  other: 16317

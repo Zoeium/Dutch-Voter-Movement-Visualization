@@ -1,0 +1,21 @@
+name: Verhofstadt I
+inauguration: 1999-07-12
+coalition:
+  - open_vld
+  - prl_fdf
+  - vooruit
+  - ps
+  - groen
+  - ecolo
+seats:
+  open_vld: 23
+  cdv: 22
+  ps: 19
+  prl_fdf: 18
+  vb: 15
+  vooruit: 14
+  ecolo: 11
+  les_engages: 10
+  groen: 9
+  vu: 8
+  fn: 1

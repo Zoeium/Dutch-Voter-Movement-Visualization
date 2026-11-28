@@ -1,0 +1,19 @@
+date: 1965-09-12
+source:
+  name: 'Wikipedia: 1965 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1965_Norwegian_parliamentary_election
+electorate: 2406866
+not_voted: 350783
+total_votes: 2056083
+non_valid_votes_and_blanco_votes: 8697
+valid_votes: 2047386
+parties_votes:
+  ap: 883320
+  h: 415612
+  v: 207834
+  sp: 191702
+  krf: 160331
+  sf: 122721
+  fellesliste: 37513
+  nkp: 27996
+  other: 357

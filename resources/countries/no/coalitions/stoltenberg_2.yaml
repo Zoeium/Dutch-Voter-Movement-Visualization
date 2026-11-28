@@ -1,0 +1,14 @@
+name: Stoltenberg II
+inauguration: 2005-10-17
+coalition:
+  - ap
+  - sv
+  - sp
+seats:
+  ap: 61
+  frp: 38
+  h: 23
+  sv: 15
+  krf: 11
+  sp: 11
+  v: 10

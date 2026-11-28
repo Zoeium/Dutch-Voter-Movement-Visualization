@@ -1,0 +1,24 @@
+date: 2009-09-13
+source:
+  name: 'Wikipedia: 2009 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/2009_Norwegian_parliamentary_election
+electorate: 3530785
+not_voted: 834150
+total_votes: 2696635
+non_valid_votes_and_blanco_votes: 13732
+valid_votes: 2682903
+parties_votes:
+  ap: 949049
+  frp: 614717
+  h: 462458
+  sv: 166361
+  sp: 165006
+  krf: 148748
+  v: 104144
+  r: 36219
+  pp: 11900
+  mdg: 9286
+  kp: 5341
+  demokratene: 2285
+  nkp: 697
+  other: 6692

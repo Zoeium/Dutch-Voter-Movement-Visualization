@@ -1,0 +1,10 @@
+name: Pholien
+inauguration: 1950-08-16
+coalition:
+  - cvp_psc
+seats:
+  cvp_psc: 108
+  bsp_psb: 73
+  lp: 20
+  kpb: 7
+  lib_soc: 4

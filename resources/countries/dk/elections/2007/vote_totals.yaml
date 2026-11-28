@@ -1,0 +1,28 @@
+date: 2007-11-13
+source:
+  name: 'Wikipedia: 2007 Danish general election'
+  url: https://en.wikipedia.org/wiki/2007_Danish_general_election
+electorate: 4097083
+not_voted: 564747
+total_votes: 3532336
+non_valid_votes_and_blanco_votes: 24762
+valid_votes: 3507574
+parties_votes:
+  v: 908472
+  a: 881037
+  o: 479532
+  f: 450975
+  c: 359404
+  b: 177161
+  la: 97295
+  el: 74982
+  kd: 30013
+  gl_ia: 8343
+  gl_siumut: 8068
+  fo_tjod: 5849
+  fo_samb: 5414
+  fo_folk: 4728
+  fo_javn: 4702
+  gl_atassut: 4094
+  independents: 549
+  other: 6956

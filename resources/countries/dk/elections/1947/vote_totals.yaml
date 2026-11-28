@@ -1,0 +1,23 @@
+date: 1947-10-28
+source:
+  name: 'Wikipedia: 1947 Danish general election'
+  url: https://en.wikipedia.org/wiki/1947_Danish_general_election
+electorate: 2451475
+not_voted: 352738
+total_votes: 2098737
+non_valid_votes_and_blanco_votes: 4908
+valid_votes: 2093829
+parties_votes:
+  a: 834089
+  v: 574895
+  c: 259324
+  b: 144206
+  dkp: 141094
+  e: 94570
+  ds: 24724
+  slesvig: 7464
+  fo_folk: 4135
+  independents: 3775
+  fo_samb: 2754
+  fo_javn: 1990
+  other: 809

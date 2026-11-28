@@ -1,0 +1,28 @@
+name: Frederiksen II
+inauguration: 2022-12-15
+coalition:
+  - a
+  - v
+  - m
+support:
+  - fo_samb
+  - fo_javn
+  - gl_siumut
+  - gl_ia
+seats:
+  a: 50
+  v: 23
+  m: 16
+  f: 15
+  dd: 14
+  la: 14
+  c: 10
+  el: 9
+  b: 7
+  nb: 6
+  alt: 6
+  o: 5
+  fo_samb: 1
+  fo_javn: 1
+  gl_siumut: 1
+  gl_ia: 1

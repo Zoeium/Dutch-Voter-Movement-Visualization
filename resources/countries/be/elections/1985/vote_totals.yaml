@@ -1,0 +1,26 @@
+date: 1985-10-13
+source:
+  name: 'Wikipedia: 1985 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1985_Belgian_federal_election
+electorate: 7001297
+not_voted: 449063
+total_votes: 6552234
+non_valid_votes_and_blanco_votes: 487974
+valid_votes: 6064260
+parties_votes:
+  cdv: 1291244
+  vooruit: 882200
+  ps: 834488
+  open_vld: 651806
+  mr: 619390
+  les_engages: 482254
+  vu: 477755
+  groen: 226758
+  ecolo: 152483
+  vb: 85391
+  defi: 72361
+  kpb: 71695
+  udrt: 69707
+  pvda: 46034
+  fn: 3738
+  other: 96956

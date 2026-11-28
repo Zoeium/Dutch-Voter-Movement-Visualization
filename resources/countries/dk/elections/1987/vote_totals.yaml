@@ -1,0 +1,32 @@
+date: 1987-09-08
+source:
+  name: 'Wikipedia: 1987 Danish general election'
+  url: https://en.wikipedia.org/wiki/1987_Danish_general_election
+electorate: 3977738
+not_voted: 549172
+total_votes: 3428566
+non_valid_votes_and_blanco_votes: 27735
+valid_votes: 3400831
+parties_votes:
+  a: 985906
+  c: 700886
+  f: 490176
+  v: 354291
+  b: 209086
+  cd: 161070
+  z: 160461
+  kd: 79664
+  fk: 72631
+  vs: 46141
+  groenne: 45076
+  dkp: 28974
+  e: 16359
+  gl_siumut: 6944
+  gl_atassut: 6627
+  fo_folk: 6411
+  fo_javn: 5486
+  fo_samb: 5345
+  fo_tjod: 3478
+  independents: 3366
+  gl_ia: 2001
+  other: 10452

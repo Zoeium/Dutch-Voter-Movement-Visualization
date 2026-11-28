@@ -1,0 +1,27 @@
+date: 2014-05-25
+source:
+  name: 'Wikipedia: 2014 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/2014_Belgian_federal_election
+electorate: 8008776
+not_voted: 851278
+total_votes: 7157498
+non_valid_votes_and_blanco_votes: 412951
+valid_votes: 6744547
+parties_votes:
+  nva: 1366397
+  ps: 787058
+  cdv: 783040
+  open_vld: 659571
+  mr: 650260
+  vooruit: 595466
+  groen: 358947
+  les_engages: 336184
+  pvda: 251276
+  vb: 247738
+  ecolo: 222524
+  defi: 121384
+  pp: 102581
+  ldd: 28414
+  rossem: 11680
+  rw: 1598
+  other: 220429

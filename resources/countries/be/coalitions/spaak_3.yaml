@@ -1,0 +1,11 @@
+name: Spaak III
+inauguration: 1947-03-20
+coalition:
+  - bsp_psb
+  - cvp_psc
+seats:
+  cvp_psc: 92
+  bsp_psb: 69
+  kpb: 23
+  lp: 17
+  udb: 1

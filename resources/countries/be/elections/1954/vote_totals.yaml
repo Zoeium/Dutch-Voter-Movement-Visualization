@@ -1,0 +1,18 @@
+date: 1954-04-11
+source:
+  name: 'Wikipedia: 1954 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1954_Belgian_federal_election
+electorate: 5863092
+not_voted: 399501
+total_votes: 5463591
+non_valid_votes_and_blanco_votes: 302668
+valid_votes: 5160923
+parties_votes:
+  cvp_psc: 2123408
+  bsp_psb: 1927015
+  lp: 628790
+  kpb: 184108
+  cvv: 113632
+  lib_soc: 108175
+  rscl: 42979
+  other: 32816

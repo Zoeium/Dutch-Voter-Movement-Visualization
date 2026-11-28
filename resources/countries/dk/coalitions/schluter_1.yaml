@@ -1,0 +1,24 @@
+name: Schlüter I
+inauguration: 1982-09-10
+coalition:
+  - c
+  - v
+  - cd
+  - kd
+support:
+  - z
+  - b
+seats:
+  a: 59
+  c: 26
+  f: 21
+  v: 20
+  z: 16
+  cd: 15
+  b: 9
+  vs: 5
+  kd: 4
+  fo_samb: 1
+  fo_javn: 1
+  gl_atassut: 1
+  gl_siumut: 1

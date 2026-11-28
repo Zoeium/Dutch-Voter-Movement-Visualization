@@ -1,0 +1,29 @@
+date: 1998-03-11
+source:
+  name: 'Wikipedia: 1998 Danish general election'
+  url: https://en.wikipedia.org/wiki/1998_Danish_general_election
+electorate: 4062464
+not_voted: 585391
+total_votes: 3477073
+non_valid_votes_and_blanco_votes: 26587
+valid_votes: 3450486
+parties_votes:
+  a: 1223620
+  v: 817894
+  c: 303965
+  f: 257406
+  o: 252429
+  cd: 146802
+  b: 131254
+  el: 91933
+  kd: 85656
+  z: 82437
+  gl_siumut: 8646
+  gl_atassut: 8569
+  fo_folk: 5569
+  gl_ia: 5138
+  fo_javn: 4689
+  fo_samb: 4510
+  fo_tjod: 4325
+  independents: 1862
+  other: 13782

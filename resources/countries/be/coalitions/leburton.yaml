@@ -1,0 +1,16 @@
+name: Leburton
+inauguration: 1973-01-26
+coalition:
+  - bsp_psb
+  - cdv
+  - les_engages
+  - pvv_plp
+seats:
+  bsp_psb: 61
+  cdv: 40
+  pvv_plp: 34
+  les_engages: 27
+  vu: 21
+  rw: 12
+  fdf_rw: 12
+  kpb: 5

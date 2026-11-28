@@ -1,0 +1,19 @@
+date: 1953-09-22
+source:
+  name: 'Wikipedia: 1953 Danish general election'
+  url: https://en.wikipedia.org/wiki/1953_Danish_general_election
+electorate: 2704910
+not_voted: 526459
+total_votes: 2178451
+non_valid_votes_and_blanco_votes: 5877
+valid_votes: 2172574
+parties_votes:
+  a: 894913
+  v: 499656
+  c: 364960
+  b: 169295
+  dkp: 93824
+  e: 75449
+  uaf: 58573
+  slesvig: 9721
+  independents: 6183

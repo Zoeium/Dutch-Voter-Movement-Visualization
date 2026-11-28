@@ -1,0 +1,17 @@
+name: Solberg (with Venstre and KrF)
+inauguration: 2019-01-22
+coalition:
+  - h
+  - frp
+  - v
+  - krf
+seats:
+  ap: 49
+  h: 45
+  frp: 27
+  sp: 19
+  sv: 11
+  v: 8
+  krf: 8
+  mdg: 1
+  r: 1

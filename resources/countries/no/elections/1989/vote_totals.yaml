@@ -1,0 +1,21 @@
+date: 1989-09-10
+source:
+  name: 'Wikipedia: 1989 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1989_Norwegian_parliamentary_election
+electorate: 3190311
+not_voted: 537138
+total_votes: 2653173
+non_valid_votes_and_blanco_votes: 5569
+valid_votes: 2647604
+parties_votes:
+  ap: 907393
+  h: 588682
+  frp: 345185
+  sv: 266782
+  krf: 224852
+  sp: 171269
+  v: 84740
+  mdg: 10136
+  ff: 8817
+  pp: 7863
+  other: 31885

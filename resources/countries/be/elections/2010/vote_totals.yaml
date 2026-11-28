@@ -1,0 +1,27 @@
+date: 2010-06-13
+source:
+  name: 'Wikipedia: 2010 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/2010_Belgian_federal_election
+electorate: 7767552
+not_voted: 837697
+total_votes: 6929855
+non_valid_votes_and_blanco_votes: 402488
+valid_votes: 6527367
+parties_votes:
+  nva: 1135617
+  ps: 894543
+  cdv: 707986
+  mr: 605617
+  vooruit: 602867
+  open_vld: 563873
+  vb: 506697
+  les_engages: 360441
+  ecolo: 313047
+  groen: 285989
+  ldd: 150577
+  pvda: 101088
+  pp: 84005
+  fn: 45144
+  vivant: 6211
+  rw: 5857
+  other: 157808

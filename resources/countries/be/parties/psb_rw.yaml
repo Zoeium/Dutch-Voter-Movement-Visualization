@@ -1,0 +1,6 @@
+party: psb_rw
+display_name: PSB–RW (kartel)
+color: '#D9603B'
+alliance_of:
+  - bsp_psb
+  - rw

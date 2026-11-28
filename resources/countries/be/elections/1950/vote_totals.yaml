@@ -1,0 +1,16 @@
+date: 1950-06-04
+source:
+  name: 'Wikipedia: 1950 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1950_Belgian_federal_election
+electorate: 5635452
+not_voted: 416174
+total_votes: 5219278
+non_valid_votes_and_blanco_votes: 276471
+valid_votes: 4942807
+parties_votes:
+  cvp_psc: 2356608
+  bsp_psb: 1705781
+  lp: 556102
+  kpb: 234541
+  lib_soc: 87252
+  other: 2523

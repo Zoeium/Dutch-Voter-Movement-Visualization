@@ -1,0 +1,25 @@
+date: 2021-09-13
+source:
+  name: 'Wikipedia: 2021 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/2021_Norwegian_parliamentary_election
+electorate: 3891736
+not_voted: 888446
+total_votes: 3003290
+non_valid_votes_and_blanco_votes: 19103
+valid_votes: 2984187
+parties_votes:
+  ap: 783394
+  h: 607316
+  sp: 402961
+  frp: 346474
+  sv: 228063
+  r: 140931
+  v: 137433
+  mdg: 117647
+  krf: 113344
+  demokratene: 34068
+  pp: 19006
+  pf: 4950
+  nkp: 301
+  kp: 171
+  other: 48128

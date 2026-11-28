@@ -1,0 +1,15 @@
+name: Krag III
+inauguration: 1971-10-11
+coalition:
+  - a
+support:
+  - f
+seats:
+  a: 70
+  c: 31
+  v: 30
+  b: 27
+  f: 17
+  independents: 2
+  fo_javn: 1
+  fo_folk: 1

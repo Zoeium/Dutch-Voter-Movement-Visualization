@@ -1,0 +1,17 @@
+date: 1953-10-12
+source:
+  name: 'Wikipedia: 1953 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1953_Norwegian_parliamentary_election
+electorate: 2256799
+not_voted: 466490
+total_votes: 1790309
+non_valid_votes_and_blanco_votes: 10500
+valid_votes: 1779809
+parties_votes:
+  ap: 830448
+  h: 327971
+  krf: 186627
+  v: 177662
+  sp: 157018
+  nkp: 90422
+  fellesliste: 9661

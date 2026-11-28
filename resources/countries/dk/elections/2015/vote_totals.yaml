@@ -1,0 +1,30 @@
+date: 2015-06-18
+source:
+  name: 'Wikipedia: 2015 Danish general election'
+  url: https://en.wikipedia.org/wiki/2015_Danish_general_election
+electorate: 4221760
+not_voted: 617432
+total_votes: 3604328
+non_valid_votes_and_blanco_votes: 41771
+valid_votes: 3562557
+parties_votes:
+  a: 924940
+  o: 741746
+  v: 685188
+  el: 274463
+  la: 265129
+  alt: 168788
+  b: 161009
+  f: 147578
+  c: 118003
+  kd: 29077
+  gl_ia: 7914
+  gl_siumut: 7854
+  fo_tjod: 5718
+  fo_javn: 5670
+  fo_samb: 5496
+  fo_folk: 4384
+  independents: 3413
+  gl_atassut: 1528
+  gl_naleraq: 1058
+  other: 3601

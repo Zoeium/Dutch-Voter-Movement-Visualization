@@ -1,0 +1,21 @@
+name: De Wever
+inauguration: 2025-02-03
+coalition:
+  - nva
+  - mr
+  - les_engages
+  - vooruit
+  - cdv
+seats:
+  nva: 24
+  vb: 20
+  mr: 20
+  ps: 16
+  pvda: 15
+  les_engages: 14
+  vooruit: 13
+  cdv: 11
+  open_vld: 7
+  groen: 6
+  ecolo: 3
+  defi: 1

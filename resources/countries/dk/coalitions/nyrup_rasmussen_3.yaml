@@ -1,0 +1,21 @@
+name: P.N. Rasmussen III
+inauguration: 1996-12-30
+coalition:
+  - a
+  - b
+support:
+  - el
+  - f
+seats:
+  a: 62
+  v: 42
+  c: 27
+  f: 13
+  z: 11
+  b: 8
+  el: 6
+  cd: 5
+  independents: 2
+  fo_samb: 1
+  fo_folk: 1
+  gl_atassut: 1

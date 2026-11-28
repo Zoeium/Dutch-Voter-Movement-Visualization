@@ -1,0 +1,16 @@
+name: Krag II
+inauguration: 1966-11-23
+coalition:
+  - a
+support:
+  - f
+seats:
+  a: 69
+  v: 35
+  c: 34
+  f: 20
+  b: 13
+  lc: 4
+  independents: 2
+  fo_javn: 1
+  fo_folk: 1

@@ -1,0 +1,22 @@
+date: 1957-05-14
+source:
+  name: 'Wikipedia: 1957 Danish general election'
+  url: https://en.wikipedia.org/wiki/1957_Danish_general_election
+electorate: 2795711
+not_voted: 464497
+total_votes: 2331214
+non_valid_votes_and_blanco_votes: 11036
+valid_votes: 2320178
+parties_votes:
+  a: 910170
+  v: 578932
+  c: 383843
+  b: 179822
+  e: 122759
+  dkp: 72315
+  uaf: 53061
+  slesvig: 9202
+  independents: 3221
+  fo_folk: 2574
+  fo_samb: 2316
+  fo_javn: 1963

@@ -1,0 +1,5 @@
+party: alt
+display_name: Alternativet
+color: '#2B8738'
+split_off:
+  - b

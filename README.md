@@ -33,7 +33,7 @@ available in English and Dutch, in a light and a dark theme.
 
 ## The data
 
-The app covers seven countries, chosen with the "Election data" selector in the header.
+The app covers ten countries, chosen with the "Election data" selector in the header.
 
 **Netherlands**
 
@@ -101,9 +101,39 @@ The app covers seven countries, chosen with the "Election data" selector in the 
 - **Voter movements** for 2013 to 2018 (Ipsos) and 2018 to 2022 (Istituto Ixè): how each party's voters at one
   election voted at the next, adjusted to match the official results of both elections.
 
-For Germany, Sweden, France, Spain and Italy, parties that never won a seat or 1% of the vote are grouped as "other
-parties". No voter movements are available for France: the published figures compare a legislative election with
-a presidential or European one, or are voting intentions before the election.
+**Belgium**
+
+- **Election results** for every Chamber of Representatives election from 1946 to 2024. Voting is compulsory, so
+  "did not vote" counts the registered voters who stayed away. In 1946 only men could vote.
+- **Governments** from Spaak II (1946) to De Wever (2025), named and numbered as in the Dutch-language list of
+  Belgian governments.
+- The Christian democrats (1968–1971), socialists (1978) and liberals (1972–1977) split into Flemish and
+  French-speaking parties. Until each split, they are shown as one national party. Renamed parties keep one entry:
+  CVP became CD&V; PSC became cdH and then Les Engagés; SP became sp.a and then Vooruit; PRL became MR; FDF became
+  DéFI; Agalev became Groen; Vlaams Blok became Vlaams Belang. Cartels (CD&V–N-VA, sp.a–Spirit, PRL–FDF, FDF–RW)
+  are shown as one list, as in the official results.
+
+**Denmark**
+
+- **Election results** for every Folketing election from 1945 to 2026, including both elections of 1953. They include
+  the seats and votes of the Faroe Islands (two seats; one in 1945) and, since September 1953, Greenland (two seats).
+  Their parties are shown with the territory in brackets. In September 1953 both Faroese members were elected
+  unopposed, so no votes were cast there and their two seats are counted under "other parties".
+- **Governments** from Kristensen (1945) to Frederiksen III (2026), including governments that continued after an
+  election.
+
+**Norway**
+
+- **Election results** for every Storting election from 1945 to 2025. Until 1981 the non-socialist parties often ran
+  joint lists in some counties. Their votes are shown together as "joint lists", and the seats they won are counted
+  for the party each member belonged to.
+- **Governments** from Gerhardsen II (1945) to Støre (2025), including governments that continued after an election
+  and changes in the parties of the Solberg and Støre governments.
+
+For Germany, Sweden, France, Spain, Italy, Belgium, Denmark and Norway, parties that never won a seat or 1% of the
+vote are grouped as "other parties". No voter movements are available for France: the published figures compare a
+legislative election with a presidential or European one, or are voting intentions before the election. Voter
+movements for Belgium, Denmark and Norway have not been added yet.
 
 Every source is listed in the app itself, under "Sources" at the bottom of the page.
 

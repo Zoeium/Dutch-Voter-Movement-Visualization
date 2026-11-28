@@ -1,0 +1,5 @@
+party: borgernes
+display_name: Borgernes Parti
+color: '#1E6B52'
+split_off:
+  - nb

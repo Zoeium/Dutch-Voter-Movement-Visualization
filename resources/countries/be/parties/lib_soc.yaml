@@ -1,0 +1,6 @@
+party: lib_soc
+display_name: Liberaal-socialistische kartels
+color: '#8C4FA3'
+alliance_of:
+  - lp
+  - bsp_psb

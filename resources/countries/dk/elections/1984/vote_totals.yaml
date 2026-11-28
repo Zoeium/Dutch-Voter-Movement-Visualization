@@ -1,0 +1,30 @@
+date: 1984-01-10
+source:
+  name: 'Wikipedia: 1984 Danish general election'
+  url: https://en.wikipedia.org/wiki/1984_Danish_general_election
+electorate: 3894259
+not_voted: 467080
+total_votes: 3427179
+non_valid_votes_and_blanco_votes: 25429
+valid_votes: 3401750
+parties_votes:
+  a: 1062561
+  c: 788224
+  v: 405737
+  f: 387122
+  b: 184642
+  cd: 154553
+  z: 120641
+  kd: 91623
+  vs: 89356
+  e: 50381
+  dkp: 23085
+  gl_atassut: 9308
+  gl_siumut: 9148
+  fo_samb: 4744
+  fo_folk: 4605
+  fo_javn: 4317
+  fo_tjod: 3646
+  gl_ia: 2939
+  independents: 956
+  other: 4162

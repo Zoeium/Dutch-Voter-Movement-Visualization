@@ -1,0 +1,31 @@
+date: 1990-12-12
+source:
+  name: 'Wikipedia: 1990 Danish general election'
+  url: https://en.wikipedia.org/wiki/1990_Danish_general_election
+electorate: 4014193
+not_voted: 710737
+total_votes: 3303456
+non_valid_votes_and_blanco_votes: 26578
+valid_votes: 3276878
+parties_votes:
+  a: 1211121
+  c: 517293
+  v: 511643
+  f: 268759
+  z: 208484
+  cd: 165556
+  b: 114888
+  kd: 74174
+  fk: 57896
+  el: 54038
+  groenne: 27642
+  e: 17181
+  independents: 10557
+  gl_siumut: 8272
+  gl_atassut: 7087
+  fo_javn: 4835
+  fo_folk: 4582
+  fo_samb: 4558
+  gl_ia: 3281
+  fo_tjod: 2377
+  other: 2654

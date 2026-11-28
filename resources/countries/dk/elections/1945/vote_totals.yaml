@@ -1,0 +1,21 @@
+date: 1945-10-30
+source:
+  name: 'Wikipedia: 1945 Danish general election'
+  url: https://en.wikipedia.org/wiki/1945_Danish_general_election
+electorate: 2397067
+not_voted: 333102
+total_votes: 2063965
+non_valid_votes_and_blanco_votes: 6143
+valid_votes: 2057822
+parties_votes:
+  a: 671755
+  v: 479158
+  c: 373688
+  dkp: 255236
+  b: 167073
+  ds: 63760
+  e: 38459
+  fo_folk: 3990
+  fo_javn: 2521
+  fo_samb: 2127
+  independents: 55

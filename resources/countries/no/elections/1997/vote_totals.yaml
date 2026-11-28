@@ -1,0 +1,23 @@
+date: 1997-09-15
+source:
+  name: 'Wikipedia: 1997 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1997_Norwegian_parliamentary_election
+electorate: 3311190
+not_voted: 717521
+total_votes: 2593669
+non_valid_votes_and_blanco_votes: 9508
+valid_votes: 2584161
+parties_votes:
+  ap: 904362
+  frp: 395376
+  h: 370441
+  krf: 353082
+  sp: 204824
+  sv: 155307
+  v: 115077
+  rv: 43252
+  pp: 16031
+  tvf: 9195
+  mdg: 5884
+  nkp: 1979
+  other: 9351

@@ -1,0 +1,6 @@
+party: prl_fdf
+display_name: PRL-FDF (kartel)
+color: '#3B7DD8'
+alliance_of:
+  - mr
+  - defi

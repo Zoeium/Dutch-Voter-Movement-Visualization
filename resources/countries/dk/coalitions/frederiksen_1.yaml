@@ -1,0 +1,23 @@
+name: Frederiksen I
+inauguration: 2019-06-27
+coalition:
+  - a
+support:
+  - b
+  - f
+  - el
+seats:
+  a: 48
+  v: 43
+  o: 16
+  b: 16
+  f: 14
+  el: 13
+  c: 12
+  alt: 5
+  nb: 4
+  la: 4
+  fo_samb: 1
+  fo_javn: 1
+  gl_ia: 1
+  gl_siumut: 1

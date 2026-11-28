@@ -1,0 +1,18 @@
+date: 1968-03-31
+source:
+  name: 'Wikipedia: 1968 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1968_Belgian_federal_election
+electorate: 6170167
+not_voted: 615515
+total_votes: 5554652
+non_valid_votes_and_blanco_votes: 376700
+valid_votes: 5177952
+parties_votes:
+  cvp_psc: 1643785
+  bsp_psb: 1449172
+  pvv_plp: 1080894
+  vu: 506697
+  kpb: 170625
+  defi: 154023
+  rw: 151421
+  other: 21335

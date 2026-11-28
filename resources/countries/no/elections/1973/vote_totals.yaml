@@ -1,0 +1,21 @@
+date: 1973-09-09
+source:
+  name: 'Wikipedia: 1973 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1973_Norwegian_parliamentary_election
+electorate: 2686676
+not_voted: 530942
+total_votes: 2155734
+non_valid_votes_and_blanco_votes: 3530
+valid_votes: 2152204
+parties_votes:
+  ap: 759499
+  h: 370370
+  krf: 255456
+  sv_1973: 241851
+  sp: 146312
+  fellesliste: 128091
+  frp: 107784
+  dnf: 73854
+  v: 49668
+  rv: 9360
+  other: 9959

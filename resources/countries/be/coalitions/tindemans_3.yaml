@@ -1,0 +1,16 @@
+name: Tindemans III
+inauguration: 1977-03-06
+coalition:
+  - cdv
+  - les_engages
+  - pvv_plp
+seats:
+  bsp_psb: 59
+  cdv: 50
+  pvv_plp: 30
+  vu: 22
+  les_engages: 22
+  defi: 14
+  rw: 11
+  kpb: 2
+  udp: 2

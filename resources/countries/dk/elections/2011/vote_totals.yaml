@@ -1,0 +1,28 @@
+date: 2011-09-15
+source:
+  name: 'Wikipedia: 2011 Danish general election'
+  url: https://en.wikipedia.org/wiki/2011_Danish_general_election
+electorate: 4155894
+not_voted: 531709
+total_votes: 3624185
+non_valid_votes_and_blanco_votes: 35645
+valid_votes: 3588540
+parties_votes:
+  v: 947725
+  a: 879615
+  o: 436726
+  b: 336698
+  f: 326192
+  el: 236860
+  la: 176585
+  c: 175047
+  kd: 28070
+  gl_ia: 9587
+  gl_siumut: 8374
+  fo_samb: 6362
+  fo_javn: 4332
+  fo_tjod: 3995
+  fo_folk: 3935
+  independents: 2542
+  gl_atassut: 1706
+  other: 4189

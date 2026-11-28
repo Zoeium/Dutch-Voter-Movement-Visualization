@@ -1,0 +1,26 @@
+date: 1968-01-23
+source:
+  name: 'Wikipedia: 1968 Danish general election'
+  url: https://en.wikipedia.org/wiki/1968_Danish_general_election
+electorate: 3251534
+not_voted: 362530
+total_votes: 2889004
+non_valid_votes_and_blanco_votes: 10717
+valid_votes: 2878287
+parties_votes:
+  a: 974833
+  c: 581051
+  v: 530167
+  b: 427304
+  f: 174553
+  vs: 57184
+  lc: 37407
+  dkp: 29706
+  e: 21124
+  uaf: 14360
+  independents: 11291
+  slesvig: 6831
+  fo_folk: 4294
+  fo_javn: 4051
+  fo_samb: 3242
+  other: 889

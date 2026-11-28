@@ -1,0 +1,19 @@
+date: 1965-05-23
+source:
+  name: 'Wikipedia: 1965 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1965_Belgian_federal_election
+electorate: 6091534
+not_voted: 509823
+total_votes: 5581711
+non_valid_votes_and_blanco_votes: 396941
+valid_votes: 5184770
+parties_votes:
+  cvp_psc: 1785211
+  bsp_psb: 1465503
+  pvv_plp: 1119991
+  vu: 346860
+  kpb: 236721
+  defi: 68966
+  fw: 24245
+  ptw: 23582
+  other: 113691

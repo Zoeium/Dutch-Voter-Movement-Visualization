@@ -1,0 +1,27 @@
+date: 1991-11-24
+source:
+  name: 'Wikipedia: 1991 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1991_Belgian_federal_election
+electorate: 7144088
+not_voted: 520101
+total_votes: 6623987
+non_valid_votes_and_blanco_votes: 461827
+valid_votes: 6162160
+parties_votes:
+  cdv: 1036165
+  ps: 831199
+  open_vld: 738016
+  vooruit: 737976
+  mr: 501647
+  les_engages: 476730
+  vb: 405247
+  vu: 363124
+  ecolo: 312624
+  groen: 299550
+  rossem: 199194
+  defi: 90813
+  fn: 64992
+  pvda: 30491
+  rw: 3756
+  udrt: 2416
+  other: 68220

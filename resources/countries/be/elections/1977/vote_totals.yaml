@@ -1,0 +1,24 @@
+date: 1977-04-17
+source:
+  name: 'Wikipedia: 1977 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1977_Belgian_federal_election
+electorate: 6316662
+not_voted: 310451
+total_votes: 6006211
+non_valid_votes_and_blanco_votes: 431153
+valid_votes: 5575058
+parties_votes:
+  bsp_psb: 1473416
+  cdv: 1460757
+  vu: 559567
+  les_engages: 545055
+  open_vld: 481137
+  mr: 390389
+  defi: 263104
+  kpb: 151444
+  rw: 132773
+  psb_rw: 33598
+  pvda: 24899
+  ecolo: 21376
+  groen: 2435
+  other: 35108

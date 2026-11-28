@@ -1,0 +1,10 @@
+name: Spaak II
+inauguration: 1946-03-13
+coalition:
+  - bsp_psb
+seats:
+  cvp_psc: 92
+  bsp_psb: 69
+  kpb: 23
+  lp: 17
+  udb: 1

@@ -1,0 +1,17 @@
+date: 1945-10-08
+source:
+  name: 'Wikipedia: 1945 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1945_Norwegian_parliamentary_election
+electorate: 1961977
+not_voted: 463836
+total_votes: 1498141
+non_valid_votes_and_blanco_votes: 12969
+valid_votes: 1485172
+parties_votes:
+  ap: 609348
+  h: 252608
+  v: 204852
+  nkp: 176535
+  sp: 119362
+  krf: 117813
+  other: 4654

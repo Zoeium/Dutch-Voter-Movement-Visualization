@@ -1,0 +1,20 @@
+date: 1971-11-07
+source:
+  name: 'Wikipedia: 1971 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1971_Belgian_federal_election
+electorate: 6271240
+not_voted: 529972
+total_votes: 5741268
+non_valid_votes_and_blanco_votes: 459637
+valid_votes: 5281631
+parties_votes:
+  bsp_psb: 1439770
+  cdv: 967701
+  pvv_plp: 865655
+  les_engages: 619494
+  vu: 586917
+  rw: 306606
+  fdf_rw: 286639
+  kpb: 161517
+  udp: 1534
+  other: 45798

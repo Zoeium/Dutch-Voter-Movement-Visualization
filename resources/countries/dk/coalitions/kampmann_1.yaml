@@ -1,0 +1,17 @@
+name: Kampmann I
+inauguration: 1960-02-21
+coalition:
+  - a
+  - b
+  - e
+seats:
+  a: 70
+  v: 45
+  c: 30
+  b: 14
+  e: 9
+  dkp: 6
+  independents: 2
+  slesvig: 1
+  fo_folk: 1
+  fo_samb: 1

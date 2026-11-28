@@ -1,0 +1,22 @@
+date: 1993-09-12
+source:
+  name: 'Wikipedia: 1993 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1993_Norwegian_parliamentary_election
+electorate: 3259957
+not_voted: 787406
+total_votes: 2472551
+non_valid_votes_and_blanco_votes: 10602
+valid_votes: 2461949
+parties_votes:
+  ap: 908724
+  h: 419373
+  sp: 412187
+  sv: 194633
+  krf: 193885
+  frp: 154497
+  v: 88985
+  rv: 26360
+  pp: 25835
+  mdg: 3054
+  nkp: 361
+  other: 34055

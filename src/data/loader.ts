@@ -23,7 +23,7 @@ const countryModules = import.meta.glob<string>('@/../resources/countries/*/coun
 // Flags come from the flag-icons package, by ISO 3166 country code. Only the flags of the
 // countries with data are bundled: add a new country's code here (the data tests fail
 // for a country without a flag).
-const flagUrls = import.meta.glob<string>('/node_modules/flag-icons/flags/4x3/{nl,gb,de,se,fr,es,it}.svg', {
+const flagUrls = import.meta.glob<string>('/node_modules/flag-icons/flags/4x3/{nl,gb,de,se,fr,es,it,be,dk,no}.svg', {
   eager: true,
   query: '?url',
   import: 'default',

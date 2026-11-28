@@ -1,0 +1,27 @@
+date: 1978-12-17
+source:
+  name: 'Wikipedia: 1978 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1978_Belgian_federal_election
+electorate: 6366655
+not_voted: 323966
+total_votes: 6042689
+non_valid_votes_and_blanco_votes: 507058
+valid_votes: 5535631
+parties_votes:
+  cdv: 1447112
+  ps: 720098
+  vooruit: 684976
+  open_vld: 573387
+  les_engages: 560440
+  vu: 388762
+  mr: 287965
+  defi: 259019
+  kpb: 180234
+  rw: 134646
+  vb: 75635
+  udrt: 48616
+  pvda: 43483
+  ecolo: 29584
+  groen: 5556
+  udp: 1843
+  other: 94275

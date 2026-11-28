@@ -1,0 +1,23 @@
+date: 2001-09-09
+source:
+  name: 'Wikipedia: 2001 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/2001_Norwegian_parliamentary_election
+electorate: 3359433
+not_voted: 821800
+total_votes: 2537633
+non_valid_votes_and_blanco_votes: 15813
+valid_votes: 2521820
+parties_votes:
+  ap: 612632
+  h: 534852
+  frp: 369236
+  sv: 316397
+  krf: 312839
+  sp: 140287
+  v: 98486
+  kp: 44010
+  rv: 30015
+  pp: 17940
+  mdg: 3785
+  nkp: 1726
+  other: 39615

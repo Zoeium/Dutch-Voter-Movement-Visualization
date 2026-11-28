@@ -1,0 +1,14 @@
+name: Van Acker IV
+inauguration: 1954-04-23
+coalition:
+  - bsp_psb
+  - lp
+  - lib_soc
+seats:
+  cvp_psc: 95
+  bsp_psb: 82
+  lp: 24
+  lib_soc: 5
+  kpb: 4
+  cvv: 1
+  rscl: 1

@@ -1,0 +1,26 @@
+date: 1975-01-09
+source:
+  name: 'Wikipedia: 1975 Danish general election'
+  url: https://en.wikipedia.org/wiki/1975_Danish_general_election
+electorate: 3527089
+not_voted: 427837
+total_votes: 3099252
+non_valid_votes_and_blanco_votes: 19300
+valid_votes: 3079952
+parties_votes:
+  a: 913155
+  v: 711298
+  z: 414219
+  b: 216553
+  c: 168164
+  kd: 162734
+  f: 150963
+  dkp: 127837
+  cd: 66316
+  vs: 63579
+  e: 54095
+  independents: 17188
+  fo_javn: 4112
+  fo_tjod: 3563
+  fo_samb: 3219
+  fo_folk: 2957

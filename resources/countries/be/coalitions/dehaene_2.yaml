@@ -1,0 +1,19 @@
+name: Dehaene II
+inauguration: 1995-06-23
+coalition:
+  - cdv
+  - les_engages
+  - vooruit
+  - ps
+seats:
+  cdv: 29
+  open_vld: 21
+  ps: 21
+  vooruit: 20
+  prl_fdf: 18
+  les_engages: 12
+  vb: 11
+  ecolo: 6
+  vu: 5
+  groen: 5
+  fn: 2

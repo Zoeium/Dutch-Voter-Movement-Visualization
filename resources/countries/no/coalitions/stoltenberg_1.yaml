@@ -1,0 +1,13 @@
+name: Stoltenberg I
+inauguration: 2000-03-17
+coalition:
+  - ap
+seats:
+  ap: 65
+  frp: 25
+  krf: 25
+  h: 23
+  sp: 11
+  sv: 9
+  v: 6
+  tvf: 1

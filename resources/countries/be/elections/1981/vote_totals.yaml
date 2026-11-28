@@ -1,0 +1,25 @@
+date: 1981-11-08
+source:
+  name: 'Wikipedia: 1981 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1981_Belgian_federal_election
+electorate: 6877466
+not_voted: 375396
+total_votes: 6502070
+non_valid_votes_and_blanco_votes: 477043
+valid_votes: 6025027
+parties_votes:
+  cdv: 1165239
+  open_vld: 776871
+  ps: 764921
+  vooruit: 744593
+  vu: 588436
+  mr: 516305
+  les_engages: 430857
+  fdf_rw: 253720
+  udrt: 163727
+  ecolo: 151826
+  kpb: 138978
+  groen: 138575
+  vb: 66424
+  pvda: 45804
+  other: 78751

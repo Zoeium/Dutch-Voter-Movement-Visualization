@@ -1,0 +1,22 @@
+name: Martens III
+inauguration: 1980-05-18
+coalition:
+  - cdv
+  - les_engages
+  - vooruit
+  - ps
+  - open_vld
+  - mr
+seats:
+  cdv: 57
+  ps: 32
+  vooruit: 26
+  les_engages: 25
+  open_vld: 22
+  mr: 15
+  vu: 14
+  defi: 11
+  kpb: 4
+  rw: 4
+  vb: 1
+  udrt: 1

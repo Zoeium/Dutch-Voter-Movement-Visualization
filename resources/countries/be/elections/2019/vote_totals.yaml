@@ -1,0 +1,24 @@
+date: 2019-05-26
+source:
+  name: 'Wikipedia: 2019 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/2019_Belgian_federal_election
+electorate: 8167709
+not_voted: 949076
+total_votes: 7218633
+non_valid_votes_and_blanco_votes: 438095
+valid_votes: 6780538
+parties_votes:
+  nva: 1086787
+  vb: 810177
+  ps: 641623
+  cdv: 602520
+  pvda: 584621
+  open_vld: 579334
+  mr: 512825
+  vooruit: 455034
+  ecolo: 416452
+  groen: 413836
+  les_engages: 250861
+  defi: 150394
+  pp: 75096
+  other: 200978

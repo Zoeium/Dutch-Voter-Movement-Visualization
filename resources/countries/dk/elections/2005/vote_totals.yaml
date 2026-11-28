@@ -1,0 +1,28 @@
+date: 2005-02-08
+source:
+  name: 'Wikipedia: 2005 Danish general election'
+  url: https://en.wikipedia.org/wiki/2005_Danish_general_election
+electorate: 4077370
+not_voted: 644358
+total_votes: 3433012
+non_valid_votes_and_blanco_votes: 27899
+valid_votes: 3405113
+parties_votes:
+  v: 974636
+  a: 867349
+  o: 444947
+  c: 344886
+  b: 308212
+  f: 201047
+  el: 114123
+  kd: 58071
+  cd: 33880
+  gl_siumut: 7761
+  fo_tjod: 6301
+  fo_folk: 5967
+  gl_ia: 5774
+  fo_javn: 5518
+  fo_samb: 5333
+  gl_atassut: 3774
+  independents: 2361
+  other: 15173

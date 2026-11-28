@@ -1,0 +1,21 @@
+date: 1953-04-21
+source:
+  name: 'Wikipedia: 1953 Danish Folketing election'
+  url: https://en.wikipedia.org/wiki/1953_Danish_Folketing_election
+electorate: 2588368
+not_voted: 507350
+total_votes: 2081018
+non_valid_votes_and_blanco_votes: 6748
+valid_votes: 2074270
+parties_votes:
+  a: 836507
+  v: 456896
+  c: 358509
+  b: 178942
+  e: 116288
+  dkp: 98940
+  ds: 16383
+  slesvig: 8438
+  fo_samb: 1515
+  fo_javn: 1501
+  other: 351

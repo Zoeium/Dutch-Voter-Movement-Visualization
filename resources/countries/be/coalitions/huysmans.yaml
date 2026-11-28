@@ -1,0 +1,12 @@
+name: Huysmans
+inauguration: 1946-08-03
+coalition:
+  - bsp_psb
+  - lp
+  - kpb
+seats:
+  cvp_psc: 92
+  bsp_psb: 69
+  kpb: 23
+  lp: 17
+  udb: 1

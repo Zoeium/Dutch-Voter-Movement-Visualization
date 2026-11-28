@@ -1,0 +1,5 @@
+party: dnf
+display_name: Det Nye Folkepartiet (Det Liberale Folkepartiet)
+color: '#3CB4A8'
+split_off:
+  - v

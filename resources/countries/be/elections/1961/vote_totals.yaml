@@ -1,0 +1,18 @@
+date: 1961-03-26
+source:
+  name: 'Wikipedia: 1961 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1961_Belgian_federal_election
+electorate: 6036165
+not_voted: 462325
+total_votes: 5573840
+non_valid_votes_and_blanco_votes: 308815
+valid_votes: 5265025
+parties_votes:
+  cvp_psc: 2182642
+  bsp_psb: 1933424
+  lp: 653332
+  vu: 182407
+  kpb: 162238
+  independents: 46244
+  rn: 42450
+  other: 62288

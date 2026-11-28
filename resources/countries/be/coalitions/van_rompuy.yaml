@@ -1,0 +1,20 @@
+name: Van Rompuy
+inauguration: 2008-12-30
+coalition:
+  - cdv_nva
+  - les_engages
+  - open_vld
+  - mr
+  - ps
+seats:
+  cdv_nva: 30
+  mr: 23
+  ps: 20
+  open_vld: 18
+  vb: 17
+  spa_spirit: 14
+  les_engages: 10
+  ecolo: 8
+  ldd: 5
+  groen: 4
+  fn: 1

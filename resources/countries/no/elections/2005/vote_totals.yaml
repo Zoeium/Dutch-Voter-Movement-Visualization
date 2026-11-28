@@ -1,0 +1,24 @@
+date: 2005-09-11
+source:
+  name: 'Wikipedia: 2005 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/2005_Norwegian_parliamentary_election
+electorate: 3421741
+not_voted: 772221
+total_votes: 2649520
+non_valid_votes_and_blanco_votes: 11257
+valid_votes: 2638263
+parties_votes:
+  ap: 862456
+  frp: 581896
+  h: 371948
+  sv: 232971
+  krf: 178885
+  sp: 171063
+  v: 156113
+  rv: 32355
+  kp: 21948
+  pp: 13556
+  mdg: 3652
+  demokratene: 2705
+  nkp: 1070
+  other: 7645

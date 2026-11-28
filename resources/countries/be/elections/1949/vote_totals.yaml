@@ -1,0 +1,16 @@
+date: 1949-06-26
+source:
+  name: 'Wikipedia: 1949 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1949_Belgian_federal_election
+electorate: 5635452
+not_voted: 315236
+total_votes: 5320216
+non_valid_votes_and_blanco_votes: 289333
+valid_votes: 5030883
+parties_votes:
+  cvp_psc: 2190895
+  bsp_psb: 1496539
+  lp: 767180
+  kpb: 376765
+  vc: 103896
+  other: 95608

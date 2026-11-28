@@ -1,0 +1,27 @@
+name: Frederiksen III
+inauguration: 2026-06-03
+coalition:
+  - a
+  - f
+  - m
+  - b
+support:
+  - el
+  - alt
+seats:
+  a: 38
+  f: 20
+  v: 18
+  la: 16
+  o: 16
+  m: 14
+  c: 13
+  el: 11
+  b: 10
+  dd: 10
+  alt: 5
+  borgernes: 4
+  fo_javn: 1
+  fo_samb: 1
+  gl_ia: 1
+  gl_naleraq: 1

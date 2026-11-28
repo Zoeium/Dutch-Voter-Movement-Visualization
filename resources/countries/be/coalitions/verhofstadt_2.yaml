@@ -1,0 +1,18 @@
+name: Verhofstadt II
+inauguration: 2003-07-11
+coalition:
+  - open_vld
+  - mr
+  - spa_spirit
+  - ps
+seats:
+  open_vld: 25
+  ps: 25
+  mr: 24
+  spa_spirit: 23
+  cdv: 21
+  vb: 18
+  les_engages: 8
+  ecolo: 4
+  nva: 1
+  fn: 1

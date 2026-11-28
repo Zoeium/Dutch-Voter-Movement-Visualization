@@ -1,0 +1,24 @@
+date: 2003-05-18
+source:
+  name: 'Wikipedia: 2003 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/2003_Belgian_federal_election
+electorate: 7570637
+not_voted: 634036
+total_votes: 6936601
+non_valid_votes_and_blanco_votes: 364412
+valid_votes: 6572189
+parties_votes:
+  open_vld: 1009223
+  spa_spirit: 979750
+  cdv: 870749
+  ps: 855992
+  vb: 767605
+  mr: 748952
+  les_engages: 359660
+  nva: 201399
+  ecolo: 201118
+  groen: 162205
+  fn: 130012
+  vivant: 81337
+  pvda: 20825
+  other: 183362

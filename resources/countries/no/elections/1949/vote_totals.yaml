@@ -1,0 +1,18 @@
+date: 1949-10-10
+source:
+  name: 'Wikipedia: 1949 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1949_Norwegian_parliamentary_election
+electorate: 2159065
+not_voted: 388198
+total_votes: 1770867
+non_valid_votes_and_blanco_votes: 12531
+valid_votes: 1758336
+parties_votes:
+  ap: 803471
+  h: 279790
+  v: 218866
+  krf: 147068
+  fellesliste: 107913
+  nkp: 102722
+  sp: 85418
+  other: 13088

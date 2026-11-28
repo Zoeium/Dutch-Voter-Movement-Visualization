@@ -1,0 +1,27 @@
+date: 1973-12-04
+source:
+  name: 'Wikipedia: 1973 Danish general election'
+  url: https://en.wikipedia.org/wiki/1973_Danish_general_election
+electorate: 3509834
+not_voted: 409963
+total_votes: 3099871
+non_valid_votes_and_blanco_votes: 17609
+valid_votes: 3082262
+parties_votes:
+  a: 783145
+  z: 485289
+  v: 374283
+  b: 343117
+  c: 279391
+  cd: 236784
+  f: 183522
+  kd: 123573
+  dkp: 110715
+  e: 87904
+  vs: 44843
+  independents: 16578
+  fo_javn: 3772
+  fo_tjod: 3312
+  fo_folk: 2690
+  fo_samb: 2533
+  other: 811

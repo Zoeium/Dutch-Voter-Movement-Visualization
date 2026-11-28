@@ -1,0 +1,27 @@
+date: 1977-02-15
+source:
+  name: 'Wikipedia: 1977 Danish general election'
+  url: https://en.wikipedia.org/wiki/1977_Danish_general_election
+electorate: 3574635
+not_voted: 415293
+total_votes: 3159342
+non_valid_votes_and_blanco_votes: 19097
+valid_votes: 3140245
+parties_votes:
+  a: 1150355
+  z: 453792
+  v: 371728
+  c: 263262
+  cd: 200347
+  f: 120357
+  dkp: 114022
+  b: 113330
+  kd: 106082
+  e: 102149
+  vs: 83667
+  independents: 18813
+  fo_samb: 5183
+  fo_javn: 3681
+  fo_tjod: 3057
+  fo_folk: 2773
+  other: 27647

@@ -1,0 +1,19 @@
+date: 1969-09-07
+source:
+  name: 'Wikipedia: 1969 Norwegian parliamentary election'
+  url: https://en.wikipedia.org/wiki/1969_Norwegian_parliamentary_election
+electorate: 2579566
+not_voted: 416976
+total_votes: 2162590
+non_valid_votes_and_blanco_votes: 3884
+valid_votes: 2158706
+parties_votes:
+  ap: 1004348
+  h: 406209
+  v: 202553
+  sp: 194128
+  krf: 169303
+  fellesliste: 83073
+  sf: 73284
+  nkp: 21517
+  other: 4291

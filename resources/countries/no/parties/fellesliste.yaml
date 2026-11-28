@@ -1,0 +1,8 @@
+party: fellesliste
+display_name: Felleslister (Høyre, KrF, Senterpartiet, Venstre)
+color: '#7A8B99'
+alliance_of:
+  - h
+  - krf
+  - sp
+  - v

@@ -1,0 +1,5 @@
+party: sf
+display_name: Sosialistisk Folkeparti
+color: '#C2185B'
+split_off:
+  - ap

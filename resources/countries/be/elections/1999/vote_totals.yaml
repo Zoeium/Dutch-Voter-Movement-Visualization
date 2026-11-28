@@ -1,0 +1,24 @@
+date: 1999-06-13
+source:
+  name: 'Wikipedia: 1999 Belgian federal election'
+  url: https://en.wikipedia.org/wiki/1999_Belgian_federal_election
+electorate: 7343464
+not_voted: 693449
+total_votes: 6650015
+non_valid_votes_and_blanco_votes: 435941
+valid_votes: 6214074
+parties_votes:
+  open_vld: 888861
+  cdv: 875455
+  ps: 631653
+  prl_fdf: 630219
+  vb: 613399
+  vooruit: 593372
+  ecolo: 457281
+  groen: 434449
+  les_engages: 365318
+  vu: 345576
+  vivant: 130701
+  fn: 90401
+  pvda: 25215
+  other: 132174
