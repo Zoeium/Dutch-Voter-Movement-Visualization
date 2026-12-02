@@ -1,0 +1,30 @@
+date: 2026-11-29
+source:
+  name: 'Wikipedia: 2026 Spanish general election'
+  url: https://en.wikipedia.org/wiki/2026_Spanish_general_election
+electorate: 38728356
+not_voted: 10134508
+total_votes: 28593848
+non_valid_votes: 303309
+blanco_votes: 359232
+valid_votes: 27931307
+parties_votes:
+  pp: 9203551
+  psoe: 8168941
+  vox: 4555225
+  frente_amplio: 1512124
+  erc: 849520
+  adelante: 541427
+  bildu: 514281
+  salf: 462618
+  junts: 428895
+  compromis: 395727
+  other: 318643
+  bng: 287072
+  pnv: 257067
+  cc: 129066
+  upn_pp: 118540
+  podemos: 91891
+  pacma: 83764
+  teruel: 6865
+  gbai: 6090

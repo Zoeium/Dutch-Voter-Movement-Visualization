@@ -85,10 +85,10 @@ The app covers ten countries, chosen with the "Election data" selector in the he
 
 **Spain**
 
-- **Election results** for every Congress of Deputies election since the return to democracy, from 1977 to 2023,
+- **Election results** for every Congress of Deputies election since the return to democracy, from 1977 to 2026,
   including both elections of 2019.
-- **Governments** from Suárez II (1977) to Sánchez III (2023), including the acting governments after the 2015 and
-  April 2019 elections.
+- **Governments** from Suárez II (1977) to Sánchez III (2023), including the acting governments after the 2015,
+  April 2019 and 2026 elections. The 2026 results are provisional (99.99% counted, without the votes from abroad).
 - **Voter movements** for every election from 2015 to 2023, from the CIS post-election surveys: each voter's vote by
   their vote at the previous election, adjusted to match the official results of both elections. Parties with fewer
   than 20 respondents in a survey are left out.

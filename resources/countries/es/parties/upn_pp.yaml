@@ -1,0 +1,8 @@
+party: upn_pp
+display_name: UPN–PP
+color: '#0C3B7C'
+previous_names:
+  - upn
+alliance_of:
+  - upn
+  - pp
