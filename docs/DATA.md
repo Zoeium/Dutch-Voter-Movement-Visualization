@@ -17,6 +17,22 @@ the flag list in `src/data/loader.ts`.
 An election id is its year, or `YYYY-MM` when a country held two elections in one year (`1974-02`).
 The data tests (`npm run test:data`) check every file; see `tests/data/consistency.test.ts`.
 
+## Compiled data
+
+`npm run build:data` compiles `resources/` into what the site downloads (in `dist/data/`, or the folder you pass:
+`npm run build:data -- out/data`):
+
+- `manifest.json`: the data layout version, when the data last changed, and every country with its names, flag
+  and data file;
+- `<country>.<hash>.json`: every file of one country, parsed. The hash changes with the contents, so browsers can
+  keep a country's file cached until it changes.
+
+It stops at a broken or empty YAML file, and at a YAML file outside the layout above (a misspelt
+`vote_total.yaml`, a `.yml` file), which the app would otherwise skip without a word. CI runs it on every push.
+
+The layout version is in `src/data/schema.json`. Raise it with any change to the data that needs new code in the
+app, such as a new field the app has to understand, and release that app.
+
 ## Provisional results
 
 Results published on election night are an early count, not the official results yet. Mark them in
