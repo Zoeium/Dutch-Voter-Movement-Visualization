@@ -7,7 +7,9 @@ import {ErrorBoundary} from '@/components/ErrorBoundary';
 import HomePage from '@/components/HomePage';
 import CountrySelect from '@/components/CountrySelect';
 import {Dropdown} from '@/components/Dropdown';
+import ProvisionalNotice from '@/components/ProvisionalNotice';
 import type {CountryInfo} from '@/data/loader';
+import type {ElectionYear, VoteTotals} from '@/types';
 import {en, renderWithLanguage} from './render';
 
 describe('theme', () => {
@@ -164,6 +166,38 @@ describe('HomePage', () => {
   it('shows a dash without elections', () => {
     renderWithLanguage(<HomePage countryName="X" electionYears={[]} governmentCount={0} views={[]} onOpen={vi.fn()}/>);
     expect(screen.getByText('—')).toBeTruthy();
+  });
+});
+
+describe('ProvisionalNotice', () => {
+  const election = (year: string, extra: Partial<VoteTotals> = {}): ElectionYear => ({
+    year,
+    movements: [],
+    voteTotals: {
+      date: `${year}-11-29`, source: {name: 'test', url: ''}, electorate: 10, not_voted: 1, total_votes: 9,
+      non_valid_votes: 0, blanco_votes: 0, valid_votes: 9, parties_votes: {a: 9}, ...extra,
+    },
+  });
+
+  it('shows nothing when every election has final results', () => {
+    const {container} = renderWithLanguage(<ProvisionalNotice elections={[election('2022'), election('2026', {status: 'final'})]}/>);
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('names the provisional election, when it was published and how much was counted', () => {
+    renderWithLanguage(
+      <ProvisionalNotice
+        elections={[election('2022'), election('2026', {status: 'provisional', reported_at: '2026-11-30', counted_percent: 99.8})]}/>
+    );
+    const notice = screen.getByRole('region', {name: `${en('provisionalTitle')} 2026`});
+    expect(notice.textContent).toContain(en('provisionalNotice').replace('{election}', '2026'));
+    expect(notice.textContent).toContain('Published 30 Nov 2026 · 99.8% of the votes counted');
+  });
+
+  it('leaves out the details a provisional file does not give', () => {
+    renderWithLanguage(<ProvisionalNotice elections={[election('2026', {status: 'provisional'})]}/>, 'nl');
+    const notice = screen.getByRole('region', {name: `${translations.nl.provisionalTitle} 2026`});
+    expect(notice.querySelectorAll('p')).toHaveLength(2);
   });
 });
 

@@ -5,7 +5,7 @@ Every country lives in `resources/countries/<id>/`:
 | Path                                     | Contents                                                        |
 |------------------------------------------|-----------------------------------------------------------------|
 | `country.yaml`                           | The country's name in English and Dutch                         |
-| `elections/<id>/vote_totals.yaml`        | One election: date, electorate, turnout, votes per party        |
+| `elections/<id>/vote_totals.yaml`        | One election: date, electorate, turnout, votes per party, status |
 | `elections/<id>/voters_movement/*.yaml`  | Optional voter movements into each party (with a `source.yaml`) |
 | `coalitions/*.yaml`                      | One cabinet or government: date, parties and seats              |
 | `parties/*.yaml`                         | One party: name, colour and relations to other parties          |
@@ -16,6 +16,23 @@ the flag list in `src/data/loader.ts`.
 
 An election id is its year, or `YYYY-MM` when a country held two elections in one year (`1974-02`).
 The data tests (`npm run test:data`) check every file; see `tests/data/consistency.test.ts`.
+
+## Provisional results
+
+Results published on election night are an early count, not the official results yet. Mark them in
+`vote_totals.yaml`:
+
+```yaml
+date: 2026-11-29
+status: provisional        # provisional | final; without a status the results are final
+reported_at: 2026-11-30    # optional: when this count was published
+counted_percent: 99.8      # optional: share of the votes counted
+```
+
+The app shows a note above every view and marks the totals as provisional in the sources. When the official
+results are published, update the numbers and the source, then set `status: final` (or remove it) and remove
+`reported_at` and `counted_percent`. Only a country's latest election may be provisional, so the data tests fail
+when a provisional count is not updated before the next election is added.
 
 ## Cabinets and governments
 

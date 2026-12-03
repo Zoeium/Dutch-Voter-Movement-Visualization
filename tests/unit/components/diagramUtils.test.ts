@@ -7,6 +7,7 @@ import {
   defaultRange,
   formatElectionDate,
   formatElectionLabel,
+  formatFullDate,
   formatNumber,
   formatPct,
   formatSignedNumber,
@@ -204,6 +205,13 @@ describe('formatElectionLabel', () => {
   it('leaves anything it cannot read unchanged', () => {
     expect(formatElectionLabel('1974-13')).toBe('1974-13');
     expect(formatElectionLabel('')).toBe('');
+  });
+});
+
+describe('formatFullDate', () => {
+  it('shows day, month and year in the interface language', () => {
+    expect(formatFullDate('2026-11-30')).toBe('30 Nov 2026');
+    expect(formatFullDate('2026-03-01', 'nl')).toBe('1 mrt 2026');
   });
 });
 

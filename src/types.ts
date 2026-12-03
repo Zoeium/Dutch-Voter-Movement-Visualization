@@ -31,7 +31,18 @@ export interface VoteTotals {
   non_valid_votes_and_blanco_votes?: number;
   valid_votes: number;
   parties_votes: Record<string, number>;
+  /**
+   * Whether these are the official results. Provisional results (an early count) are
+   * replaced by the official ones later; a file without a status holds final results.
+   */
+  status?: ElectionStatus;
+  /** When a provisional count was published (YYYY-MM-DD). */
+  reported_at?: string;
+  /** Share of the votes counted in a provisional count, 0–100. */
+  counted_percent?: number;
 }
+
+export type ElectionStatus = 'provisional' | 'final';
 
 export interface VoterMovement {
   party: string;

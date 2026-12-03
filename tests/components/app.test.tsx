@@ -259,4 +259,20 @@ describe('App', () => {
     fireEvent.click(toggle);
     expect(document.getElementById('all-data-sources')).toBeNull();
   });
+
+  it('marks provisional results above every view and in the sources', () => {
+    openApp('?country=es');
+    expect(screen.getByRole('region', {name: `${en.provisionalTitle} 2026`})).toBeTruthy();
+    fireEvent.click(tab(en.tabTurnout));
+    expect(screen.getByRole('region', {name: `${en.provisionalTitle} 2026`})).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: new RegExp(en.sources)}));
+    const list = document.getElementById('all-data-sources') as HTMLElement;
+    expect(within(list).getByText(`${en.totals} (2026, ${en.provisionalSource})`)).toBeTruthy();
+    expect(within(list).getByText(`${en.totals} (2023)`)).toBeTruthy();
+  });
+
+  it('shows no provisional note for a country with only official results', () => {
+    openApp('?country=nl');
+    expect(screen.queryByRole('region', {name: new RegExp(en.provisionalTitle)})).toBeNull();
+  });
 });

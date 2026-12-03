@@ -110,6 +110,13 @@ export function formatElectionDate(date: string, lang: Language = 'en'): string 
   return formatMonthYear(year ?? 0, month ?? 1, lang);
 }
 
+/** A full date (YYYY-MM-DD) in the interface language: '30 Nov 2026', '30 nov 2026'. */
+export function formatFullDate(date: string, lang: Language = 'en'): string {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Intl.DateTimeFormat(DATE_LOCALES[lang], {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'})
+    .format(new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1)));
+}
+
 /** The red, green and blue of a #rgb or #rrggbb colour, each 0–1; null for anything else. */
 export function parseHexColor(color: string): [number, number, number] | null {
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());

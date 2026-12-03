@@ -330,6 +330,8 @@ export type DataSourceEntry = {
   name: string;
   url?: string;
   kind: 'totals' | 'movement';
+  /** Totals of an early count, not yet the official results. */
+  provisional?: boolean;
 };
 
 /** Load and deduplicate a country's citations for election totals and movements. */
@@ -348,7 +350,8 @@ export function loadDataSources(country: string): DataSourceEntry[] {
     kind: DataSourceEntry['kind'],
     source: {name: string; url: string},
     fromYear?: string,
-    toYear?: string
+    toYear?: string,
+    provisional = false
   ) => {
     const alreadyExists = sources.some(
       (item) => item.year === year && item.kind === kind && item.name === source.name
@@ -365,6 +368,7 @@ export function loadDataSources(country: string): DataSourceEntry[] {
       kind,
       name: source.name,
       url: source.url || undefined,
+      ...(provisional && {provisional}),
     });
   };
 
@@ -388,13 +392,14 @@ export function loadDataSources(country: string): DataSourceEntry[] {
     const year = extractYear(path);
     if (!year) continue;
 
-    const source = normalizeDataSource(getParsedTotals(path)?.source);
+    const totals = getParsedTotals(path);
+    const source = normalizeDataSource(totals?.source);
     if (!source) {
       console.warn(`[loader] Skipping totals source with no resolvable source block: ${path}`);
       continue;
     }
 
-    addUniqueSource(year, 'totals', source);
+    addUniqueSource(year, 'totals', source, undefined, undefined, totals?.status === 'provisional');
   }
 
   return sources.sort((a, b) => a.year.localeCompare(b.year));

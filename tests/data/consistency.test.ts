@@ -91,6 +91,28 @@ describe.each(countries.map((country) => [country.id, country] as const))('%s', 
 
       const withoutPartyFile = Object.keys(t.parties_votes).filter((party) => !partyIds.has(party));
       expect(withoutPartyFile).toEqual([]);
+
+      // Provisional results: an early count, replaced by the official results later.
+      if (t.status !== undefined) expect(['provisional', 'final']).toContain(t.status);
+      if (t.status !== 'provisional') {
+        expect(t.reported_at, 'reported_at is only for provisional results').toBeUndefined();
+        expect(t.counted_percent, 'counted_percent is only for provisional results').toBeUndefined();
+      }
+      if (t.reported_at !== undefined) {
+        expect(t.reported_at, 'reported_at is not a YYYY-MM-DD date').toMatch(ISO_DATE);
+        expect(t.reported_at >= t.date, 'reported before the election').toBe(true);
+      }
+      if (t.counted_percent !== undefined) {
+        expect(t.counted_percent).toBeGreaterThan(0);
+        expect(t.counted_percent).toBeLessThanOrEqual(100);
+      }
+    });
+
+    it('only has provisional results for its latest election', () => {
+      const provisional = elections.filter((election) => election.voteTotals.status === 'provisional');
+      expect(provisional.map((election) => election.year)).toEqual(
+        provisional.length > 0 ? [elections.at(-1)?.year] : []
+      );
     });
   });
 

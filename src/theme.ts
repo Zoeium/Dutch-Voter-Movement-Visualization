@@ -108,6 +108,14 @@ export const translations = {
     sourcesHide: 'Hide sources',
     totals: 'Totals',
     movements: 'Movements',
+    provisionalSource: 'provisional',
+
+    // Provisional results
+    provisionalTitle: 'Provisional results',
+    provisionalNotice:
+      'The results of the {election} election are an early count, not yet the official results. They will be updated once the official results are published.',
+    provisionalReported: 'Published {date}',
+    provisionalCounted: '{percent}% of the votes counted',
 
     // Error
     somethingWrong: 'Something went wrong',
@@ -261,6 +269,13 @@ export const translations = {
     sourcesHide: 'Bronnen verbergen',
     totals: 'Totalen',
     movements: 'Migratie',
+    provisionalSource: 'voorlopig',
+
+    provisionalTitle: 'Voorlopige uitslag',
+    provisionalNotice:
+      'De uitslag van de verkiezing van {election} is een voorlopige telling en nog niet de officiële uitslag. Deze wordt bijgewerkt zodra de officiële uitslag bekend is.',
+    provisionalReported: 'Gepubliceerd op {date}',
+    provisionalCounted: '{percent}% van de stemmen geteld',
 
     somethingWrong: 'Er ging iets mis',
     loadingData: 'De verkiezingsdata wordt geladen…',

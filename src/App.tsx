@@ -9,6 +9,7 @@ import CoalitionExplorer, {type CoalitionSelection} from '@/components/Coalition
 import CountrySelect from '@/components/CountrySelect';
 import {Dropdown} from '@/components/Dropdown';
 import HomePage, {type HomeView} from '@/components/HomePage';
+import ProvisionalNotice from '@/components/ProvisionalNotice';
 import type {CoalitionData, ElectionYear, PartyInfo} from '@/types';
 import {
   isCountryLoaded,
@@ -344,9 +345,14 @@ function SourcesFooter({dataSources}: Readonly<{ dataSources: DataSourceEntry[] 
   const {lang, t} = useI18n();
   const [isOpen, setIsOpen] = useState(false);
 
+  const totalsLabel = (source: DataSourceEntry) => {
+    const election = formatElectionLabel(source.year, lang);
+    const details = source.provisional ? [election, t('provisionalSource')].join(', ') : election;
+    return `${t('totals')} (${details})`;
+  };
   const getSourceLabel = (source: DataSourceEntry) =>
     source.kind === 'totals'
-      ? `${t('totals')} (${formatElectionLabel(source.year, lang)})`
+      ? totalsLabel(source)
       : `${t('movements')} (${formatElectionLabel(source.fromYear ?? source.year, lang)} → ${formatElectionLabel(source.toYear ?? source.year, lang)})`;
 
   return (
@@ -666,6 +672,8 @@ function Dashboard({
             </button>
           ))}
         </div>
+
+        <ProvisionalNotice elections={allElectionsForTurnout}/>
 
         {activeTab === 'home' && (
           <HomePage
