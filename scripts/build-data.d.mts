@@ -36,5 +36,8 @@ export interface BuiltData {
 /** Compile the countries in `resourcesDir`. Throws on a broken file or one outside the data layout. */
 export function buildData(resourcesDir: string, info?: {updated?: string | null; commit?: string | null}): BuiltData;
 
+/** When the data in `resourcesDir` last changed and in which commit, from git; nulls outside a git checkout. */
+export function gitInfo(resourcesDir: string): {updated: string | null; commit: string | null};
+
 /** Write compiled data to `outDir`, replacing what was there. */
 export function writeData(outDir: string, data: BuiltData): void;

@@ -1,5 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {CoalitionData, ElectionYear, PartyInfo, VoteTotals, VoterMovement} from '@/types';
+import {requestUrl, serveData} from '../../preload';
 import {
   buildComparison,
   buildMultiElectionFlows,
@@ -231,5 +232,79 @@ describe('loadCountryData', () => {
     await first;
     expect(isCountryLoaded('nl')).toBe(true);
     expect(isCountryLoaded('xx')).toBe(false);
+  });
+});
+
+describe('downloading the data', () => {
+  // Each test starts from a loader that has downloaded nothing, as on a first visit.
+  const freshLoader = async () => {
+    vi.resetModules();
+    return import('@/data/loader');
+  };
+  /** Serve the real data, except for files whose name matches `failing`. */
+  const failFor = (failing: RegExp, status = 500) => (input: RequestInfo | URL) =>
+    failing.test(requestUrl(input))
+      ? Promise.resolve(new Response('Server error', {status}))
+      : serveData(input);
+
+  afterEach(() => {
+    globalThis.fetch = serveData;
+  });
+
+  it('downloads the list of countries once, always checking for a newer one', async () => {
+    const requests: {url: string; cache?: RequestCache}[] = [];
+    globalThis.fetch = (input, init) => {
+      requests.push({url: requestUrl(input), cache: init?.cache});
+      return serveData(input);
+    };
+    const loader = await freshLoader();
+    expect(loader.isManifestLoaded()).toBe(false);
+    expect(loader.loadCountries()).toEqual([]);
+
+    const first = loader.loadManifest();
+    expect(loader.loadManifest()).toBe(first);
+    expect((await first).map((country) => country.id)).toEqual(loadCountries().map((country) => country.id));
+    expect(loader.isManifestLoaded()).toBe(true);
+    expect(requests).toEqual([{url: '/data/manifest.json', cache: 'no-cache'}]);
+  });
+
+  it('downloads the list of countries first when a country is asked for', async () => {
+    const loader = await freshLoader();
+    await loader.loadCountryData('se');
+    expect(loader.isManifestLoaded()).toBe(true);
+    expect(loader.loadParties('se').length).toBeGreaterThan(0);
+  });
+
+  it('refuses data of another layout than the app reads', async () => {
+    globalThis.fetch = () => Promise.resolve(Response.json({schema: 999, updated: null, commit: null, countries: []}));
+    const loader = await freshLoader();
+    await expect(loader.loadManifest()).rejects.toThrow(/layout 999.*Reload the page/);
+    expect(loader.isManifestLoaded()).toBe(false);
+  });
+
+  it('tries the list of countries again after a failed download', async () => {
+    globalThis.fetch = failFor(/manifest/, 404);
+    const loader = await freshLoader();
+    await expect(loader.loadManifest()).rejects.toThrow('Could not download the election data (manifest.json: 404)');
+    globalThis.fetch = serveData;
+    expect((await loader.loadManifest()).length).toBeGreaterThan(0);
+  });
+
+  it('tries a country again after a failed download', async () => {
+    globalThis.fetch = failFor(/\/nl\./);
+    const loader = await freshLoader();
+    await expect(loader.loadCountryData('nl')).rejects.toThrow(/nl\.[0-9a-f]{10}\.json: 500/);
+    expect(loader.isCountryLoaded('nl')).toBe(false);
+    globalThis.fetch = serveData;
+    await loader.loadCountryData('nl');
+    expect(loader.isCountryLoaded('nl')).toBe(true);
+    expect(loader.loadAllElections('nl').length).toBeGreaterThan(10);
+  });
+
+  it('has nothing to download for a country without data', async () => {
+    const loader = await freshLoader();
+    await loader.loadCountryData('xx');
+    expect(loader.isCountryLoaded('xx')).toBe(true);
+    expect(loader.loadParties('xx')).toEqual([]);
   });
 });

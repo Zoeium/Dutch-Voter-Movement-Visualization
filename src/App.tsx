@@ -13,8 +13,10 @@ import ProvisionalNotice from '@/components/ProvisionalNotice';
 import type {CoalitionData, ElectionYear, PartyInfo} from '@/types';
 import {
   isCountryLoaded,
+  isManifestLoaded,
   loadCountries,
   loadCountryData,
+  loadManifest,
   loadParties,
   loadElections,
   loadAllElections,
@@ -197,8 +199,41 @@ function getInitialStateFromUrl(
   };
 }
 
+/** A loading note in the language from the URL, before the app's own state exists. */
+function LoadingNote({text}: Readonly<{ text: string }>) {
+  return <p className="min-h-screen flex items-center justify-center bg-app-bg text-app-muted">{text}</p>;
+}
+
+/**
+ * The app once the list of countries is downloaded; until then a loading note. A failed
+ * download is thrown during render, so the error boundary shows it.
+ */
 export default function App() {
-  const countries = useMemo(() => loadCountries(), []);
+  const [countries, setCountries] = useState<CountryInfo[] | null>(isManifestLoaded() ? loadCountries() : null);
+  const [loadError, setLoadError] = useState<Error | null>(null);
+  useEffect(() => {
+    if (countries) return;
+    let current = true;
+    loadManifest().then(
+      (loaded) => {
+        if (current) setCountries(loaded);
+      },
+      (error: unknown) =>
+        setLoadError(error instanceof Error ? error : new Error('Could not load the election data', {cause: error}))
+    );
+    return () => {
+      current = false;
+    };
+  }, [countries]);
+  if (loadError) throw loadError;
+  if (!countries) {
+    const lang = pickOption(new URLSearchParams(window.location.search).get('lang'), LANGUAGES, 'en');
+    return <LoadingNote text={translations[lang].loadingData}/>;
+  }
+  return <CountriesApp countries={countries}/>;
+}
+
+function CountriesApp({countries}: Readonly<{ countries: CountryInfo[] }>) {
   const initialAppState = useMemo(() => getInitialAppStateFromUrl(countries), [countries]);
 
   const [country, setCountry] = useState<string>(initialAppState.country);
@@ -255,7 +290,7 @@ export default function App() {
     <ThemeContext.Provider value={themeContext}>
       <LanguageContext.Provider value={languageContext}>
         {shownCountry === null ? (
-          <p className="min-h-screen flex items-center justify-center bg-app-bg text-app-muted">{t('loadingData')}</p>
+          <LoadingNote text={t('loadingData')}/>
         ) : (
           // Keyed by country: every country starts with its own fresh diagram state.
           <Dashboard

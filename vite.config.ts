@@ -1,16 +1,62 @@
 import { defineConfig } from 'vitest/config';
+import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
+import { buildData, gitInfo } from './scripts/build-data.mjs';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+
+/**
+ * The election data, compiled from resources/ (scripts/build-data.mjs): the dev server
+ * serves it under data/ and reloads the page when a data file changes; a build writes it
+ * to dist/data/, so the built site is complete. A broken data file fails the build.
+ */
+function electionData(): Plugin {
+  const resources = resolve(fileURLToPath(new URL('./resources', import.meta.url)));
+  const compile = () => buildData(resources, gitInfo(resources));
+  return {
+    name: 'election-data',
+    configureServer(server) {
+      server.watcher.add(resources);
+      server.watcher.on('all', (_event, file) => {
+        if (resolve(file).startsWith(resources)) server.ws.send({type: 'full-reload'});
+      });
+      server.middlewares.use((request, response, next) => {
+        const name = /\/data\/([^/?]+)(?:\?.*)?$/.exec(request.url ?? '')?.[1];
+        if (!name) {
+          next();
+          return;
+        }
+        try {
+          // Compiled on every request, so an edit shows on the next reload.
+          const files: Partial<Record<string, string>> = compile().files;
+          const body = files[name];
+          response.statusCode = body === undefined ? 404 : 200;
+          response.setHeader('Content-Type', 'application/json');
+          response.setHeader('Cache-Control', 'no-cache');
+          response.end(body ?? '');
+        } catch (error) {
+          response.statusCode = 500;
+          response.end(error instanceof Error ? error.message : String(error));
+        }
+      });
+    },
+    generateBundle() {
+      for (const [name, source] of Object.entries(compile().files)) {
+        this.emitFile({type: 'asset', fileName: `data/${name}`, source});
+      }
+    },
+  };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
   // Relative asset URLs, so the build works from any folder - including the
   // /<repository>/ subfolder GitHub Pages serves it from.
   base: './',
-  plugins: [react()],
+  plugins: [react(), electionData()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
@@ -27,12 +73,6 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
-            // One file per country: its data is downloaded only when the country is shown.
-            // country.yaml stays in the main bundle: the country list needs every one of them.
-            {
-              name: (id) => `data-${/countries\/([^/]+)\//.exec(id)?.[1] ?? 'other'}`,
-              test: /resources\/countries\/[^/]+\/(parties|coalitions|elections)\//,
-            },
             // React rarely changes, so browsers keep it cached across new versions of the app.
             {name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/},
           ],

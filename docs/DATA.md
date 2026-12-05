@@ -19,16 +19,19 @@ The data tests (`npm run test:data`) check every file; see `tests/data/consisten
 
 ## Compiled data
 
-`npm run build:data` compiles `resources/` into what the site downloads (in `dist/data/`, or the folder you pass:
-`npm run build:data -- out/data`):
+The data is not part of the app: the site downloads it from `data/` next to the page. `resources/` is compiled into:
 
 - `manifest.json`: the data layout version, when the data last changed, and every country with its names, flag
-  and data file;
-- `<country>.<hash>.json`: every file of one country, parsed. The hash changes with the contents, so browsers can
-  keep a country's file cached until it changes.
+  and data file. The app downloads it on every visit, checking for a newer one;
+- `<country>.<hash>.json`: every file of one country, parsed, downloaded when the country is first shown. The hash
+  changes with the contents, so browsers can keep a country's file cached until it changes.
 
-It stops at a broken or empty YAML file, and at a YAML file outside the layout above (a misspelt
-`vote_total.yaml`, a `.yml` file), which the app would otherwise skip without a word. CI runs it on every push.
+`npm run build` writes it to `dist/data/` with the app, and `npm run dev` serves it straight from `resources/`:
+save a data file and the page reloads with it. `npm run build:data` compiles only the data (to `dist/data/`, or
+the folder you pass: `npm run build:data -- out/data`).
+
+Compiling stops at a broken or empty YAML file, and at a YAML file outside the layout above (a misspelt
+`vote_total.yaml`, a `.yml` file), naming the file, so the build fails instead of the app skipping it.
 
 The layout version is in `src/data/schema.json`. Raise it with any change to the data that needs new code in the
 app, such as a new field the app has to understand, and release that app.

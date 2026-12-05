@@ -9,14 +9,15 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
-import {fileURLToPath, pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL, URL} from 'node:url';
 import * as yaml from 'js-yaml';
+import schema from '../src/data/schema.json' with {type: 'json'};
 
 /**
  * Version of the data layout. The app reads data of its own version only: raise it (in
  * src/data/schema.json) with any change the app needs new code for, and release that app.
  */
-export const DATA_SCHEMA = JSON.parse(readFileSync(new URL('../src/data/schema.json', import.meta.url), 'utf8')).version;
+export const DATA_SCHEMA = schema.version;
 
 // Every file a country may hold, by its path inside the country's folder (see docs/DATA.md).
 const LAYOUT = [
@@ -96,7 +97,7 @@ export function writeData(outDir, {files}) {
 }
 
 /** When the data last changed and in which commit, from git; null outside a git checkout. */
-function gitInfo(resourcesDir) {
+export function gitInfo(resourcesDir) {
   try {
     const [commit, updated] = execFileSync('git', ['log', '-1', '--format=%H%n%cI', '--', resourcesDir], {encoding: 'utf8'})
       .trim()

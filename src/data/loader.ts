@@ -1,4 +1,3 @@
-import * as yaml from 'js-yaml';
 import type {
   DiagramLink,
   DiagramNode,
@@ -9,16 +8,16 @@ import type {
   VoteTotals,
   CoalitionData,
 } from '@/types';
+import type {CountryDataFile, Manifest} from '../../scripts/build-data.mjs';
 import {sumFlowValues} from '@/components/diagramUtils';
+import schema from './schema.json';
 
-// Every country lives in resources/countries/<id>/ with the same layout:
-// country.yaml, parties/*.yaml, coalitions/*.yaml and
-// elections/<election id>/vote_totals.yaml (+ optional voters_movement/*.yaml).
-const countryModules = import.meta.glob<string>('@/../resources/countries/*/country.yaml', {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-});
+// The election data is not part of the app: it is compiled from resources/ (npm run
+// build:data, see docs/DATA.md) and downloaded from data/ next to the page, so new
+// elections and corrections go live without a new version of the app. manifest.json
+// lists the countries; each country's files are one JSON file, downloaded when the
+// country is first shown (loadCountryData).
+const DATA_URL = `${import.meta.env.BASE_URL}data/`;
 
 // Flags come from the flag-icons package, by ISO 3166 country code. Only the flags of the
 // countries with data are bundled: add a new country's code here (the data tests fail
@@ -32,31 +31,20 @@ const flagByCode = new Map(
   Object.entries(flagUrls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -'.svg'.length), url])
 );
 
-// A country's data files are only downloaded when the country is shown (loadCountryData);
-// the build bundles each country's files into one data-<country> chunk (vite.config.ts).
-const countryFileLoaders = import.meta.glob<string>(
-  [
-    '@/../resources/countries/*/parties/*.yaml',
-    '@/../resources/countries/*/coalitions/*.yaml',
-    '@/../resources/countries/*/elections/*/vote_totals.yaml',
-    '@/../resources/countries/*/elections/*/voters_movement/*.yaml',
-  ],
-  {query: '?raw', import: 'default'}
-);
-
-// The files of the countries loaded so far, by kind. Everything below reads from these.
-const allPartyModules: Record<string, string> = {};
-const allTotalsModules: Record<string, string> = {};
-const allCoalitionModules: Record<string, string> = {};
-const allMovementModules: Record<string, string> = {};
-const allMovementSourceModules: Record<string, string> = {};
+// The parsed files of the countries loaded so far, by kind and by their path
+// (countries/<id>/parties/<party>.yaml). Everything below reads from these.
+const allPartyModules: Record<string, unknown> = {};
+const allTotalsModules: Record<string, unknown> = {};
+const allCoalitionModules: Record<string, unknown> = {};
+const allMovementModules: Record<string, unknown> = {};
+const allMovementSourceModules: Record<string, unknown> = {};
 
 const DEFAULT_PARTY_COLOR = '#6b7280';
 const MOVEMENT_SOURCE_PATH_SUFFIX = '/voters_movement/source.yaml';
 
 /** Extract the country id from a resource path. */
 function extractCountry(path: string): string {
-  return /\/countries\/([^/]+)\//.exec(path)?.[1] ?? '';
+  return /^countries\/([^/]+)\//.exec(path)?.[1] ?? '';
 }
 
 /**
@@ -68,8 +56,45 @@ function extractYear(path: string): string {
 }
 
 /** The subset of a module group that belongs to one country. */
-function modulesForCountry(modules: Record<string, string>, country: string): Record<string, string> {
+function modulesForCountry(modules: Record<string, unknown>, country: string): Record<string, unknown> {
   return Object.fromEntries(Object.entries(modules).filter(([path]) => extractCountry(path) === country));
+}
+
+/** Download one file of the compiled data; fails with the file's name when it cannot. */
+async function fetchData<T>(name: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${DATA_URL}${name}`, init);
+  if (!response.ok) throw new Error(`Could not download the election data (${name}: ${response.status})`);
+  return (await response.json()) as T;
+}
+
+let manifest: Manifest | null = null;
+let loadingManifest: Promise<CountryInfo[]> | null = null;
+
+/**
+ * Download the list of countries (once); resolves with them. A failed download is not
+ * kept, so a later call tries again.
+ */
+export function loadManifest(): Promise<CountryInfo[]> {
+  loadingManifest ??= fetchData<Manifest>('manifest.json', {cache: 'no-cache'})
+    .then((downloaded) => {
+      if (downloaded.schema !== schema.version) {
+        throw new Error(
+          `The election data (layout ${downloaded.schema}) does not fit this version of the app (layout ${schema.version}). Reload the page to get the latest version.`
+        );
+      }
+      manifest = downloaded;
+      return loadCountries();
+    })
+    .catch((error: unknown) => {
+      loadingManifest = null;
+      throw error;
+    });
+  return loadingManifest;
+}
+
+/** True once the list of countries is downloaded (loadManifest). */
+export function isManifestLoaded(): boolean {
+  return manifest !== null;
 }
 
 export interface CountryInfo {
@@ -79,20 +104,15 @@ export interface CountryInfo {
   flagUrl?: string;
 }
 
-/** List every country that has data, sorted by id. */
+/** List every country that has data, sorted by id; empty until loadManifest is done. */
 export function loadCountries(): CountryInfo[] {
-  return Object.entries(countryModules)
-    .map(([path, raw]) => {
-      const id = extractCountry(path);
-      const doc = yaml.load(raw) as { name?: Partial<Record<'en' | 'nl', string>>; flag?: string } | null;
-      return {
-        id,
-        name: {en: doc?.name?.en ?? id, nl: doc?.name?.nl ?? doc?.name?.en ?? id},
-        // The flag's country code is the country id, unless country.yaml names another (uk -> gb).
-        flagUrl: flagByCode.get(doc?.flag ?? id),
-      };
-    })
-    .filter((country) => country.id)
+  return (manifest?.countries ?? [])
+    .map(({id, name, flag}) => ({
+      id,
+      name: {en: name.en ?? id, nl: name.nl ?? name.en ?? id},
+      // The flag's country code is the country id, unless country.yaml names another (uk -> gb).
+      flagUrl: flagByCode.get(flag ?? id),
+    }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
@@ -110,10 +130,10 @@ const electionKey = (country: string, year: string): string => `${country}/${yea
 
 // Movement files by country and election, so per-election lookups are O(1) instead of
 // re-running the regexes over every module on each call. Filled as countries load.
-const movementFilesByElection = new Map<string, string[]>();
+const movementFilesByElection = new Map<string, unknown[]>();
 
 /** The group a data file belongs to, by its path. */
-function groupOf(path: string): Record<string, string> {
+function groupOf(path: string): Record<string, unknown> {
   if (path.includes('/parties/')) return allPartyModules;
   if (path.includes('/coalitions/')) return allCoalitionModules;
   if (path.endsWith('/vote_totals.yaml')) return allTotalsModules;
@@ -128,48 +148,50 @@ export function isCountryLoaded(country: string): boolean {
   return loadedCountries.has(country);
 }
 
+/** Put a downloaded country's files where the load* functions below read them. */
+function addCountryFiles(country: string, data: CountryDataFile): void {
+  for (const [file, doc] of Object.entries(data.files)) {
+    const path = `countries/${country}/${file}`;
+    groupOf(path)[path] = doc;
+    const year = extractYear(path);
+    if (year && groupOf(path) === allMovementModules) {
+      const key = electionKey(country, year);
+      movementFilesByElection.set(key, [...(movementFilesByElection.get(key) ?? []), doc]);
+    }
+  }
+  loadedCountries.add(country);
+}
+
 /**
  * Download a country's data files (once) so the load* functions below can read them.
- * Resolves when they are in; a second call for the same country reuses the first.
+ * Resolves when they are in; a second call for the same country reuses the first. A
+ * failed download is not kept, so a later call tries again.
  */
 export function loadCountryData(country: string): Promise<void> {
   const pending = loadingCountries.get(country);
   if (pending) return pending;
-  const paths = Object.keys(countryFileLoaders).filter((path) => extractCountry(path) === country);
-  const loading = Promise.all(
-    paths.map(async (path) => {
-      const load = countryFileLoaders[path];
-      if (load) groupOf(path)[path] = await load();
+  const loading = loadManifest()
+    .then(async () => {
+      const file = manifest?.countries.find((entry) => entry.id === country)?.file;
+      // A country without data has nothing to download.
+      if (file) addCountryFiles(country, await fetchData<CountryDataFile>(file));
+      else loadedCountries.add(country);
     })
-  ).then(() => {
-    for (const path of paths) {
-      const raw = allMovementModules[path];
-      const year = extractYear(path);
-      if (!raw || !year) continue;
-      const key = electionKey(country, year);
-      movementFilesByElection.set(key, [...(movementFilesByElection.get(key) ?? []), raw]);
-    }
-    loadedCountries.add(country);
-  });
+    .catch((error: unknown) => {
+      loadingCountries.delete(country);
+      throw error;
+    });
   loadingCountries.set(country, loading);
   return loading;
 }
 
-// Totals are read by the election loaders, the citation list and the coalition
-// date lookup; parse each file once and share the result.
-const parsedTotalsByPath = new Map<string, VoteTotals | null>();
-
-/** Parse (once) the vote totals resource at `path`. */
+/** The vote totals file at `path`, as downloaded. */
 function getParsedTotals(path: string): VoteTotals | null {
-  const raw = allTotalsModules[path];
-  if (!parsedTotalsByPath.has(path) && raw !== undefined) {
-    parsedTotalsByPath.set(path, yaml.load(raw) as VoteTotals | null);
-  }
-  return parsedTotalsByPath.get(path) ?? null;
+  return (allTotalsModules[path] as VoteTotals | undefined) ?? null;
 }
 
 /** Collect unique election years from module groups in chronological order. */
-function getSortedElectionYears(...moduleGroups: Record<string, string>[]): string[] {
+function getSortedElectionYears(...moduleGroups: Record<string, unknown>[]): string[] {
   return Array.from(
     new Set(
       moduleGroups
@@ -230,7 +252,7 @@ function getDefaultTotals(): VoteTotals {
 /** Parse all valid party metadata resources of a country. */
 export function loadParties(country: string): PartyInfo[] {
   return Object.values(modulesForCountry(allPartyModules, country))
-    .map((raw) => yaml.load(raw) as PartyInfo | null | undefined)
+    .map((doc) => doc as PartyInfo | null | undefined)
     .filter((party): party is PartyInfo => Boolean(party && typeof party.party === 'string'));
 }
 
@@ -255,7 +277,7 @@ function buildElections(country: string, years: string[]): ElectionYear[] {
     const totals = (totalsPath ? getParsedTotals(totalsPath) : null) ?? getDefaultTotals();
 
     const movements = (movementFilesByElection.get(electionKey(country, year)) ?? [])
-      .map((raw) => yaml.load(raw) as VoterMovement | null | undefined)
+      .map((doc) => doc as VoterMovement | null | undefined)
       .filter((movement): movement is VoterMovement =>
         typeof movement?.party === 'string' && typeof movement.vote_last_election_in_percentile === 'object'
       );
@@ -372,11 +394,11 @@ export function loadDataSources(country: string): DataSourceEntry[] {
     });
   };
 
-  for (const [path, raw] of Object.entries(modulesForCountry(allMovementSourceModules, country))) {
+  for (const [path, file] of Object.entries(modulesForCountry(allMovementSourceModules, country))) {
     const year = extractYear(path);
     if (!year || !visibleYearSet.has(year)) continue;
 
-    const doc = yaml.load(raw) as { source?: unknown } | null;
+    const doc = file as { source?: unknown } | null;
     const source = normalizeDataSource(doc?.source);
     if (!source) {
       console.warn(`[loader] Skipping movement source with no resolvable source block: ${path}`);
@@ -718,8 +740,8 @@ export function loadCoalitions(country: string): CoalitionData[] {
     return preceding.at(-1)?.year;
   };
 
-  const entries = Object.entries(modulesForCountry(allCoalitionModules, country)).map(([path, raw]) => {
-    const data = yaml.load(raw) as {
+  const entries = Object.entries(modulesForCountry(allCoalitionModules, country)).map(([path, file]) => {
+    const data = file as {
       inauguration?: unknown;
       name?: unknown;
       coalition?: string[];

@@ -21,10 +21,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # Also compiles the election data in resources/ into dist/data/, and fails on a broken
+      # data file or one outside the data layout (scripts/build-data.mjs).
       - run: npm run build
-      # Compiles resources/ as the site will download it; fails on a broken file or one
-      # outside the data layout, which the app would silently skip.
-      - run: npm run build:data
 
   tests:
     # The unit tests and the data consistency tests run together: the data tests read every

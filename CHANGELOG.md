@@ -25,6 +25,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The election data is no longer built into the app: the site downloads a list of countries, and each country's
+  data as one file when it is first shown. Browsers keep a country's file until its data changes. A broken data
+  file, or one in the wrong place, now fails the build instead of being skipped.
 - Voter movements: small parties are drawn tall enough for their names, so the labels no longer overlap, and the
   chart grows with the number of parties. Labels stay readable where they lie on a flow. Pointing at a party
   highlights it and its flows in every election; pointing at a flow makes the others fade.

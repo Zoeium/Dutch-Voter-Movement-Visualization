@@ -3,6 +3,7 @@ import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import App from '@/App';
 import {translations} from '@/theme';
 import {chooseOption, dropdownValue} from './render';
+import {serveData} from '../preload';
 
 const en = translations.en;
 const nl = translations.nl;
@@ -198,6 +199,21 @@ describe('App', () => {
     expect(await screen.findByText('offline')).toBeTruthy();
     window.removeEventListener('error', silence);
     vi.doUnmock('@/data/loader');
+  });
+
+  it('shows a loading note in the visitor’s language, then the error page when the country list cannot be downloaded', async () => {
+    vi.resetModules();
+    globalThis.fetch = () => Promise.resolve(new Response('Server error', {status: 500}));
+    const [{default: FreshApp}, {ErrorBoundary}] = await Promise.all([import('@/App'), import('@/components/ErrorBoundary')]);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const silence = (event: ErrorEvent) => event.preventDefault();
+    window.addEventListener('error', silence);
+    window.history.replaceState({}, '', '/app/?lang=nl');
+    render(<ErrorBoundary><FreshApp/></ErrorBoundary>);
+    expect(screen.getByText(nl.loadingData)).toBeTruthy();
+    expect(await screen.findByText(/manifest\.json: 500/)).toBeTruthy();
+    window.removeEventListener('error', silence);
+    globalThis.fetch = serveData;
   });
 
   it('names non-voters and other parties in the interface language', () => {
