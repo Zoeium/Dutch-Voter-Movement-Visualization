@@ -42,7 +42,13 @@ export const FLAGS_DIR: string;
  */
 export function buildData(
   resourcesDir: string,
-  options?: {updated?: string | null; commit?: string | null; flagsDir?: string | null}
+  options?: {
+    updated?: string | null;
+    commit?: string | null;
+    flagsDir?: string | null;
+    /** Parsed files by their path, kept between calls; remove a file when it changes. */
+    cache?: Map<string, object> | null;
+  }
 ): BuiltData;
 
 /** When the data in `resourcesDir` last changed and in which commit, from git; nulls outside a git checkout. */

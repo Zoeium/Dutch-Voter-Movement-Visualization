@@ -28,7 +28,7 @@ The data is not part of the app: the site downloads it from `data/` next to the 
   changes with the contents, so browsers can keep a country's file cached until it changes.
 
 `npm run build` writes it to `dist/data/` with the app, and `npm run dev` serves it straight from `resources/`:
-save a data file and the page reloads with it. `npm run build:data` compiles only the data (to `dist/data/`, or
+save a data file and the page reloads with it within a few seconds. `npm run build:data` compiles only the data (to `dist/data/`, or
 the folder you pass: `npm run build:data -- out/data`).
 
 Compiling stops at a broken or empty YAML file, and at a YAML file outside the layout above (a misspelt

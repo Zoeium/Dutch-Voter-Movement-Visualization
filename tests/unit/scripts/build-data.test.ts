@@ -81,6 +81,20 @@ describe('buildData', () => {
     expect(buildData(root).manifest.countries[0]?.file).not.toBe(before);
   });
 
+  it('reads a file again only once it is removed from the cache', () => {
+    putCountry('de');
+    const cache = new Map<string, object>();
+    const totals = (built: ReturnType<typeof buildData>) =>
+      countryFile(built.files, built.manifest.countries[0]?.file ?? '').files['elections/2020/vote_totals.yaml'];
+    expect(totals(buildData(root, {cache}))).toMatchObject({parties_votes: {a: 100}});
+    expect(cache.size).toBe(6);
+
+    put('countries/de/elections/2020/vote_totals.yaml', 'date: 2020-01-15\nparties_votes: {a: 101}\n');
+    expect(totals(buildData(root, {cache}))).toMatchObject({parties_votes: {a: 100}});
+    cache.delete(join(root, 'countries/de/elections/2020/vote_totals.yaml'));
+    expect(totals(buildData(root, {cache}))).toMatchObject({parties_votes: {a: 101}});
+  });
+
   it('knows nothing of when or where the data comes from unless told', () => {
     putCountry('de');
     expect(buildData(root).manifest).toMatchObject({updated: null, commit: null});

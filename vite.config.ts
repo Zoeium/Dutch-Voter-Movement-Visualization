@@ -2,9 +2,10 @@ import { defineConfig } from 'vitest/config';
 import type { Plugin, ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readdir, stat } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
-import { buildData, FLAGS_DIR, gitInfo } from './scripts/build-data.mjs';
+import { buildData, FLAGS_DIR, gitInfo, type BuiltData } from './scripts/build-data.mjs';
 
 const flagsDir = resolve(fileURLToPath(new URL(`./${FLAGS_DIR}`, import.meta.url)));
 
@@ -20,6 +21,15 @@ function devFileName(server: ViteDevServer, url: string | undefined, folder: str
   return name && !name.includes('/') ? name : undefined;
 }
 
+/** When each file under `dir` was last changed, by its path. */
+async function fileTimes(dir: string): Promise<Map<string, number>> {
+  const files = (await readdir(dir, {recursive: true, withFileTypes: true}))
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name));
+  const times = await Promise.all(files.map((file) => stat(file).then((info) => info.mtimeMs, () => -1)));
+  return new Map(files.map((file, index) => [file, times[index] ?? -1]));
+}
+
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
 /**
@@ -30,14 +40,43 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
  */
 function electionData(): Plugin {
   const resources = resolve(fileURLToPath(new URL('./resources', import.meta.url)));
-  const compile = () => buildData(resources, {...gitInfo(resources), flagsDir});
+  // Reading every data file takes seconds (especially from a Windows drive under WSL), so
+  // the dev server compiles once and then re-reads only the files that change.
+  const parsed = new Map<string, object>();
+  let compiled: BuiltData | null = null;
+  const compile = () => (compiled ??= buildData(resources, {...gitInfo(resources), flagsDir, cache: parsed}));
   return {
     name: 'election-data',
     configureServer(server) {
-      server.watcher.add(resources);
-      server.watcher.on('all', (_event, file) => {
-        if (resolve(file).startsWith(resources)) server.ws.send({type: 'full-reload'});
+      // WSL reports no changes to files on a Windows drive, so the data folder is checked
+      // for changes in the background instead of watched; requests never wait for it.
+      // Only a server that serves pages needs it (Vitest starts Vite without one).
+      const {httpServer} = server;
+      let stopped = httpServer === null;
+      httpServer?.on('close', () => {
+        stopped = true;
       });
+      const poll = async (previous: Map<string, number> | null) => {
+        if (stopped) return;
+        const started = Date.now();
+        const current = await fileTimes(resources).catch(() => previous);
+        if (current) {
+          // New or changed since the last check; on the first check, changed while checking,
+          // as the data may have been compiled before that change was seen.
+          const changed = [...current]
+            .filter(([path, time]) => (previous ? previous.get(path) !== time : time >= started - 1000))
+            .map(([path]) => path);
+          const removed = previous !== null && [...previous.keys()].some((path) => !current.has(path));
+          for (const path of changed) parsed.delete(path);
+          if (changed.length > 0 || removed) {
+            compiled = null;
+            server.ws.send({type: 'full-reload'});
+          }
+        }
+        // unref: the next check never keeps Node running on its own.
+        setTimeout(() => void poll(current), 1000).unref();
+      };
+      void poll(null);
       server.middlewares.use((request, response, next) => {
         const name = devFileName(server, request.url, 'data');
         if (!name) {
@@ -45,7 +84,7 @@ function electionData(): Plugin {
           return;
         }
         try {
-          // Compiled on every request, so an edit shows on the next reload.
+          // Compiled again after a data file changes, so an edit shows on the next reload.
           const files: Partial<Record<string, string>> = compile().files;
           const body = files[name];
           response.statusCode = body === undefined ? 404 : 200;

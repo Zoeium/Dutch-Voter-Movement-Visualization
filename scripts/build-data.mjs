@@ -82,8 +82,15 @@ function flagCode(countryDir, id, country) {
  * Compile `resourcesDir` (the folder holding countries/). Returns the manifest and the
  * contents of every file to write, by file name. `updated` is when the data last changed.
  * With `flagsDir` (the flag-icons folder), every country's flag must be there.
+ * With `cache` (a Map), parsed files are kept by their path and not read again: the dev
+ * server keeps one and removes a file from it when the file changes.
  */
-export function buildData(resourcesDir, {updated = null, commit = null, flagsDir = null} = {}) {
+export function buildData(resourcesDir, {updated = null, commit = null, flagsDir = null, cache = null} = {}) {
+  const parse = (path) => {
+    if (!cache) return parseFile(path);
+    if (!cache.has(path)) cache.set(path, parseFile(path));
+    return cache.get(path);
+  };
   const countriesDir = join(resourcesDir, 'countries');
   const ids = readdirSync(countriesDir, {withFileTypes: true})
     .filter((entry) => entry.isDirectory())
@@ -93,7 +100,7 @@ export function buildData(resourcesDir, {updated = null, commit = null, flagsDir
   const files = {};
   const countries = ids.map((id) => {
     const countryDir = join(countriesDir, id);
-    const docs = Object.fromEntries(countryFiles(countryDir).map((path) => [path, parseFile(join(countryDir, path))]));
+    const docs = Object.fromEntries(countryFiles(countryDir).map((path) => [path, parse(join(countryDir, path))]));
     const {'country.yaml': country, ...data} = docs;
     const content = JSON.stringify({id, files: data});
     const file = `${id}.${contentHash(content)}.json`;
