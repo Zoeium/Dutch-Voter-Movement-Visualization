@@ -216,6 +216,14 @@ describe('App', () => {
     globalThis.fetch = serveData;
   });
 
+
+
+  it('names the version and the day the data last changed in the footer', () => {
+    openApp('?lang=nl');
+    const footer = screen.getByRole('contentinfo');
+    expect(footer.textContent).toContain(`${nl.version} ${__APP_VERSION__} · ${nl.dataUpdated} 3 dec 2026`);
+  });
+
   it('names non-voters and other parties in the interface language', () => {
     const {container} = openApp('?tab=alluvial');
     const labels = [...container.querySelectorAll('svg text')].map((text) => text.textContent);

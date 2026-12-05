@@ -162,6 +162,10 @@ The app is released in numbered versions; the version shown at the bottom of the
 What changed in each version is described in the [changelog](CHANGELOG.md), and every version is available on the
 [releases page](https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/releases).
 
+The election data is updated between versions: new elections and corrections go live as soon as they are added, and
+the bottom of the page shows the day the data last changed. How releases and data updates are published is described
+in [`docs/RELEASING.md`](docs/RELEASING.md).
+
 ## Notes
 
 This project is primarily a data-visualization and analysis tool rather than a software-first project. A significant

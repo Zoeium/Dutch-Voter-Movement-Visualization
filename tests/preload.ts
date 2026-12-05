@@ -6,7 +6,10 @@ import {resolve} from 'node:path';
 import {buildData, FLAGS_DIR} from '../scripts/build-data.mjs';
 import {loadCountryData, loadManifest} from '@/data/loader';
 
-const {files} = buildData(resolve('resources'), {flagsDir: resolve(FLAGS_DIR)});
+/** When the test data last changed, as the manifest says. */
+export const DATA_UPDATED = '2026-12-03T17:54:00+01:00';
+
+const {files} = buildData(resolve('resources'), {updated: DATA_UPDATED, flagsDir: resolve(FLAGS_DIR)});
 
 /** The address a fetch call asks for. */
 export function requestUrl(input: RequestInfo | URL): string {

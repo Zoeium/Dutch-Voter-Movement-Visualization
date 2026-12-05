@@ -268,6 +268,21 @@ describe('downloading the data', () => {
     expect(requests).toEqual([{url: '/data/manifest.json', cache: 'no-cache'}]);
   });
 
+  it('tells the day the data last changed, once the list of countries is downloaded', async () => {
+    const loader = await freshLoader();
+    expect(loader.getDataUpdated()).toBeNull();
+    await loader.loadManifest();
+    expect(loader.getDataUpdated()).toBe('2026-12-03');
+  });
+
+  it('knows no date for data compiled without one', async () => {
+    const real = JSON.parse(await (await serveData('/data/manifest.json')).text()) as object;
+    globalThis.fetch = () => Promise.resolve(Response.json({...real, updated: null}));
+    const loader = await freshLoader();
+    await loader.loadManifest();
+    expect(loader.getDataUpdated()).toBeNull();
+  });
+
   it('downloads the list of countries first when a country is asked for', async () => {
     const loader = await freshLoader();
     await loader.loadCountryData('se');

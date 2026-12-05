@@ -12,6 +12,7 @@ import HomePage, {type HomeView} from '@/components/HomePage';
 import ProvisionalNotice from '@/components/ProvisionalNotice';
 import type {CoalitionData, ElectionYear, PartyInfo} from '@/types';
 import {
+  getDataUpdated,
   isCountryLoaded,
   isManifestLoaded,
   loadCountries,
@@ -31,6 +32,7 @@ import {EmptyState, RangeControl} from '@/components/shared';
 import {
   defaultRange,
   formatElectionLabel,
+  formatFullDate,
   partyButtonClass,
   readableTextColor,
   sliceByIndexRange,
@@ -379,6 +381,7 @@ function PartyFilter({parties, activeParty, onSelect}: Readonly<{
 function SourcesFooter({dataSources}: Readonly<{ dataSources: DataSourceEntry[] }>) {
   const {lang, t} = useI18n();
   const [isOpen, setIsOpen] = useState(false);
+  const dataUpdated = getDataUpdated();
 
   const totalsLabel = (source: DataSourceEntry) => {
     const election = formatElectionLabel(source.year, lang);
@@ -407,7 +410,10 @@ function SourcesFooter({dataSources}: Readonly<{ dataSources: DataSourceEntry[] 
             </span>
             {isOpen ? <ChevronUp className="w-4 h-4"/> : <ChevronDown className="w-4 h-4"/>}
           </button>
-          <span className="text-xs text-app-subtle">{t('version')} {__APP_VERSION__}</span>
+          <span className="text-xs text-app-subtle text-right">
+            {t('version')} {__APP_VERSION__}
+            {dataUpdated && <> · {t('dataUpdated')} {formatFullDate(dataUpdated, lang)}</>}
+          </span>
         </div>
         {isOpen && (
           <ul id="all-data-sources" className="mt-4 space-y-3 text-sm text-app-subtle">

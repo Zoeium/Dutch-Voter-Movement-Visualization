@@ -129,6 +129,7 @@ export const translations = {
     countryDataHint: 'Choose which country’s elections are shown',
     languageHint: 'Language of the interface',
     version: 'Version',
+    dataUpdated: 'Data:',
 
     // Front page
     homeLink: 'Front page',
@@ -287,6 +288,7 @@ export const translations = {
     countryDataHint: 'Kies van welk land de verkiezingen worden getoond',
     languageHint: 'Taal van de interface',
     version: 'Versie',
+    dataUpdated: 'Gegevens:',
 
     // Front page
     homeLink: 'Voorpagina',

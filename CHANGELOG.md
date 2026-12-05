@@ -5,8 +5,11 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/):
 
 - **Major** – a change that breaks how the app or its data files are used, such as a new data layout.
-- **Minor** – new features or data, such as a new country, view or election.
-- **Patch** – corrections to data or code that change nothing else.
+- **Minor** – new features, such as a new view.
+- **Patch** – corrections to the app that change nothing else.
+
+New and corrected election data goes live without a new version (see `docs/RELEASING.md`), so later data changes
+are not listed here.
 
 ## [Unreleased]
 
@@ -21,6 +24,7 @@ All notable changes to this project are documented here. The format follows
   it was published and how much was counted). The app shows a note above every view and marks the totals as
   provisional in the sources until the official results replace them.
 - New and corrected election data goes live as soon as it is merged into `main`, without a new version of the app.
+  The footer shows the day the data last changed.
 - Coalition explorer: a line in the chamber shows where the chosen seats reach a majority; it runs between the seats.
 - Parliament: the flows between cabinets name the seats before and after, and the mergers and splits they show.
 

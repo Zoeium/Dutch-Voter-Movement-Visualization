@@ -85,6 +85,14 @@ export function loadManifest(): Promise<CountryInfo[]> {
   return loadingManifest;
 }
 
+/**
+ * The day the data last changed (YYYY-MM-DD, from the last commit that changed it), or
+ * null when unknown or before loadManifest is done.
+ */
+export function getDataUpdated(): string | null {
+  return manifest?.updated?.slice(0, 10) ?? null;
+}
+
 /** True once the list of countries is downloaded (loadManifest). */
 export function isManifestLoaded(): boolean {
   return manifest !== null;
