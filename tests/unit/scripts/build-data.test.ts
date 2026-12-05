@@ -1,3 +1,4 @@
+import {spawnSync} from 'node:child_process';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -116,7 +117,7 @@ describe('buildData', () => {
     expect(() => buildData(root, {flagsDir})).not.toThrow();
 
     putCountry('xx');
-    expect(() => buildData(root, {flagsDir})).toThrow(/flag-icons has no flag "xx"/);
+    expect(() => buildData(root, {flagsDir})).toThrow(/there is no flag "xx"/);
     // Without the flags folder, the flags are not checked.
     expect(() => buildData(root)).not.toThrow();
   });
@@ -146,6 +147,26 @@ describe('writeData', () => {
     );
     expect(existsSync(join(out, 'de.0000000000.json'))).toBe(false);
     expect(readFileSync(join(out, 'manifest.json'), 'utf8')).toBe(built.files['manifest.json']);
+  });
+});
+
+// Each test compiles all the real data in a new process.
+describe('the command', {timeout: 60_000}, () => {
+  const script = fileURLToPath(new URL('../../../scripts/build-data.mjs', import.meta.url));
+  const run = (...args: string[]) => spawnSync(process.execPath, [script, ...args], {encoding: 'utf8'});
+
+  it('writes the real data to the folder given', () => {
+    const out = join(root, 'data');
+    const result = run(out);
+    expect(result.status, result.stderr).toBe(0);
+    expect(existsSync(join(out, 'manifest.json'))).toBe(true);
+  });
+
+  it('checks the flags against the folder given with --flags', () => {
+    mkdirSync(join(root, 'flags'));
+    const result = run(join(root, 'data'), '--flags', join(root, 'flags'));
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/there is no flag "[a-z]+" in /);
   });
 });
 

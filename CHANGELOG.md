@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format follows
 - Provisional results: an election's vote totals can be marked as an early count (`status: provisional`, with when
   it was published and how much was counted). The app shows a note above every view and marks the totals as
   provisional in the sources until the official results replace them.
+- New and corrected election data goes live as soon as it is merged into `main`, without a new version of the app.
 - Coalition explorer: a line in the chamber shows where the chosen seats reach a majority; it runs between the seats.
 - Parliament: the flows between cabinets name the seats before and after, and the mergers and splits they show.
 

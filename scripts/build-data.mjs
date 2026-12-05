@@ -1,6 +1,9 @@
 // Compile the data files in resources/ into what the site downloads: a manifest with every
 // country, and one JSON file per country with all its parsed YAML files.
-// Usage: npm run build:data [-- <output folder>]   (default: dist/data)
+// Usage: npm run build:data [-- <output folder> [--flags <folder>]]
+//   output folder: default dist/data
+//   --flags: the folder of flag SVGs to check the flags against (default: flag-icons in
+//            node_modules); the data workflow checks against the flags of the released site.
 //
 // The output can be deployed apart from the app, so new elections and corrections go live
 // without a release. A country file's name holds a hash of its contents, so browsers can
@@ -10,6 +13,7 @@ import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL, URL} from 'node:url';
+import {parseArgs} from 'node:util';
 import * as yaml from 'js-yaml';
 import schema from '../src/data/schema.json' with {type: 'json'};
 
@@ -96,7 +100,10 @@ export function buildData(resourcesDir, {updated = null, commit = null, flagsDir
     files[file] = content;
     const flag = flagCode(countryDir, id, country);
     if (flagsDir && !existsSync(join(flagsDir, `${flag}.svg`))) {
-      throw new Error(`${countryDir}: flag-icons has no flag "${flag}"; name the right code in country.yaml (flag: gb)`);
+      throw new Error(
+        `${countryDir}: there is no flag "${flag}" in ${flagsDir}; name its flag-icons code in country.yaml, ` +
+          'such as "flag: gb" for the United Kingdom'
+      );
     }
     return {id, name: country.name ?? {}, flag, file};
   });
@@ -127,9 +134,10 @@ export function gitInfo(resourcesDir) {
 
 function main() {
   const resourcesDir = fileURLToPath(new URL('../resources', import.meta.url));
-  const outDir = resolve(process.argv[2] ?? 'dist/data');
   try {
-    const flagsDir = fileURLToPath(new URL(`../${FLAGS_DIR}`, import.meta.url));
+    const {values, positionals} = parseArgs({options: {flags: {type: 'string'}}, allowPositionals: true});
+    const outDir = resolve(positionals[0] ?? 'dist/data');
+    const flagsDir = values.flags ? resolve(values.flags) : fileURLToPath(new URL(`../${FLAGS_DIR}`, import.meta.url));
     const result = buildData(resourcesDir, {...gitInfo(resourcesDir), flagsDir});
     writeData(outDir, result);
     console.log(`Wrote the data of ${result.manifest.countries.length} countries to ${outDir}`);

@@ -37,6 +37,20 @@ Compiling stops at a broken or empty YAML file, and at a YAML file outside the l
 The layout version is in `src/data/schema.json`. Raise it with any change to the data that needs new code in the
 app, such as a new field the app has to understand, and release that app.
 
+## Publishing the data
+
+Data goes live without a new version of the app. Every push to `main` that changes `resources/` runs the Data
+workflow (`.github/workflows/data.yml`):
+
+1. it runs the data tests (`npm run test:data`);
+2. it downloads the site of the latest release (`site-<version>.zip`) and compiles the data into its `data/`,
+   checking every flag against the flags that site serves;
+3. it publishes that site to GitHub Pages. The app stays as released; only its data changes.
+
+When the latest release reads another layout version than the data on `main` (or predates downloadable data), the
+workflow publishes nothing and warns that the data goes live with the next release. A release always publishes
+the data of the commit it is made from. The workflow can also be started by hand from the Actions tab.
+
 ## Provisional results
 
 Results published on election night are an early count, not the official results yet. Mark them in
