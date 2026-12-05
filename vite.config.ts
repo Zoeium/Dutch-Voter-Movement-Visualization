@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import type { Plugin } from 'vite';
+import type { Plugin, ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -7,6 +7,18 @@ import { fileURLToPath, URL } from 'node:url';
 import { buildData, FLAGS_DIR, gitInfo } from './scripts/build-data.mjs';
 
 const flagsDir = resolve(fileURLToPath(new URL(`./${FLAGS_DIR}`, import.meta.url)));
+
+/**
+ * The name of a file the dev server is asked for straight under `<base><folder>/`, such as
+ * "manifest.json" for /data/manifest.json; undefined for anything else, so the app's own
+ * source files (src/data/loader.ts) and deeper paths are left to Vite.
+ */
+function devFileName(server: ViteDevServer, url: string | undefined, folder: string): string | undefined {
+  const path = (url ?? '').split('?')[0] ?? '';
+  const prefix = `${server.config.base}${folder}/`;
+  const name = path.startsWith(prefix) ? path.slice(prefix.length) : '';
+  return name && !name.includes('/') ? name : undefined;
+}
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
@@ -27,7 +39,7 @@ function electionData(): Plugin {
         if (resolve(file).startsWith(resources)) server.ws.send({type: 'full-reload'});
       });
       server.middlewares.use((request, response, next) => {
-        const name = /\/data\/([^/?]+)(?:\?.*)?$/.exec(request.url ?? '')?.[1];
+        const name = devFileName(server, request.url, 'data');
         if (!name) {
           next();
           return;
@@ -64,7 +76,7 @@ function flags(): Plugin {
     name: 'flags',
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
-        const code = /\/flags\/([a-z0-9-]+)\.svg(?:\?.*)?$/.exec(request.url ?? '')?.[1];
+        const code = /^([a-z0-9-]+)\.svg$/.exec(devFileName(server, request.url, 'flags') ?? '')?.[1];
         if (!code) {
           next();
           return;
