@@ -6,8 +6,8 @@ export const DATA_SCHEMA: number;
 export interface ManifestCountry {
   id: string;
   name: Partial<Record<'en' | 'nl', string>>;
-  /** ISO 3166 code of the flag, when it is not the country id. */
-  flag?: string;
+  /** Code of the country's flag in flag-icons: the country id, or the flag named in country.yaml. */
+  flag: string;
   /** Name of the country's data file, next to the manifest. */
   file: string;
 }
@@ -33,8 +33,17 @@ export interface BuiltData {
   files: Record<string, string>;
 }
 
-/** Compile the countries in `resourcesDir`. Throws on a broken file or one outside the data layout. */
-export function buildData(resourcesDir: string, info?: {updated?: string | null; commit?: string | null}): BuiltData;
+/** The flag-icons folder of the flags the site serves, relative to the project folder. */
+export const FLAGS_DIR: string;
+
+/**
+ * Compile the countries in `resourcesDir`. Throws on a broken file, one outside the data layout, or, with
+ * `flagsDir`, a country whose flag is not in that folder.
+ */
+export function buildData(
+  resourcesDir: string,
+  options?: {updated?: string | null; commit?: string | null; flagsDir?: string | null}
+): BuiltData;
 
 /** When the data in `resourcesDir` last changed and in which commit, from git; nulls outside a git checkout. */
 export function gitInfo(resourcesDir: string): {updated: string | null; commit: string | null};

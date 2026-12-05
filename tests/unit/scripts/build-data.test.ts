@@ -45,7 +45,8 @@ describe('buildData', () => {
     expect(manifest.commit).toBe('abc');
     expect(manifest.countries.map((country) => country.id)).toEqual(['de', 'uk']);
     expect(manifest.countries[1]).toMatchObject({name: {en: 'Land uk', nl: 'Land uk'}, flag: 'gb'});
-    expect(manifest.countries[0]?.flag).toBeUndefined();
+    // Without a flag of its own, a country's flag is its id.
+    expect(manifest.countries[0]?.flag).toBe('de');
     for (const country of manifest.countries) {
       expect(country.file).toMatch(new RegExp(`^${country.id}\\.[0-9a-f]{10}\\.json$`));
       expect(files[country.file]).toBeDefined();
@@ -106,6 +107,23 @@ describe('buildData', () => {
     expect(() => buildData(root)).toThrow(/parties[/\\]b\.yaml: not valid YAML/);
     put('countries/de/parties/b.yaml', '');
     expect(() => buildData(root)).toThrow(/parties[/\\]b\.yaml: holds no data/);
+  });
+
+  it('checks that every flag exists, when told where the flags are', () => {
+    putCountry('uk', 'flag: gb\n');
+    put('flags/gb.svg', '<svg/>');
+    const flagsDir = join(root, 'flags');
+    expect(() => buildData(root, {flagsDir})).not.toThrow();
+
+    putCountry('xx');
+    expect(() => buildData(root, {flagsDir})).toThrow(/flag-icons has no flag "xx"/);
+    // Without the flags folder, the flags are not checked.
+    expect(() => buildData(root)).not.toThrow();
+  });
+
+  it('rejects a flag that is not a flag code', () => {
+    putCountry('uk', 'flag: ../../secret\n');
+    expect(() => buildData(root)).toThrow(/is not a flag code/);
   });
 
   it('requires a country.yaml', () => {

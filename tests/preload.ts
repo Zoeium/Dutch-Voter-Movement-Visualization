@@ -3,10 +3,10 @@
 // for fetch. Tests read data straight away, so every country is loaded before any test
 // file runs. Tests run from the project folder, so resources/ is found from there.
 import {resolve} from 'node:path';
-import {buildData} from '../scripts/build-data.mjs';
+import {buildData, FLAGS_DIR} from '../scripts/build-data.mjs';
 import {loadCountryData, loadManifest} from '@/data/loader';
 
-const {files} = buildData(resolve('resources'));
+const {files} = buildData(resolve('resources'), {flagsDir: resolve(FLAGS_DIR)});
 
 /** The address a fetch call asks for. */
 export function requestUrl(input: RequestInfo | URL): string {

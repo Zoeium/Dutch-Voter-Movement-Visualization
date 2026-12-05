@@ -7,7 +7,7 @@
 // cache it for good; only manifest.json has to be fetched fresh.
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL, URL} from 'node:url';
 import * as yaml from 'js-yaml';
@@ -62,11 +62,24 @@ function countryFiles(countryDir) {
   return paths;
 }
 
+/** The flag-icons flags the site serves under flags/ (vite.config.ts), from the project folder. */
+export const FLAGS_DIR = 'node_modules/flag-icons/flags/4x3';
+
+/** The flag code of a country: the country id, unless country.yaml names another (uk -> gb). */
+function flagCode(countryDir, id, country) {
+  const code = country.flag ?? id;
+  if (typeof code !== 'string' || !/^[a-z0-9-]+$/.test(code)) {
+    throw new Error(`${countryDir}: flag "${code}" is not a flag code (lower-case ISO 3166 code, such as gb)`);
+  }
+  return code;
+}
+
 /**
  * Compile `resourcesDir` (the folder holding countries/). Returns the manifest and the
  * contents of every file to write, by file name. `updated` is when the data last changed.
+ * With `flagsDir` (the flag-icons folder), every country's flag must be there.
  */
-export function buildData(resourcesDir, {updated = null, commit = null} = {}) {
+export function buildData(resourcesDir, {updated = null, commit = null, flagsDir = null} = {}) {
   const countriesDir = join(resourcesDir, 'countries');
   const ids = readdirSync(countriesDir, {withFileTypes: true})
     .filter((entry) => entry.isDirectory())
@@ -81,7 +94,11 @@ export function buildData(resourcesDir, {updated = null, commit = null} = {}) {
     const content = JSON.stringify({id, files: data});
     const file = `${id}.${contentHash(content)}.json`;
     files[file] = content;
-    return {id, name: country.name ?? {}, ...(country.flag && {flag: country.flag}), file};
+    const flag = flagCode(countryDir, id, country);
+    if (flagsDir && !existsSync(join(flagsDir, `${flag}.svg`))) {
+      throw new Error(`${countryDir}: flag-icons has no flag "${flag}"; name the right code in country.yaml (flag: gb)`);
+    }
+    return {id, name: country.name ?? {}, flag, file};
   });
 
   const manifest = {schema: DATA_SCHEMA, updated, commit, countries};
@@ -112,7 +129,8 @@ function main() {
   const resourcesDir = fileURLToPath(new URL('../resources', import.meta.url));
   const outDir = resolve(process.argv[2] ?? 'dist/data');
   try {
-    const result = buildData(resourcesDir, gitInfo(resourcesDir));
+    const flagsDir = fileURLToPath(new URL(`../${FLAGS_DIR}`, import.meta.url));
+    const result = buildData(resourcesDir, {...gitInfo(resourcesDir), flagsDir});
     writeData(outDir, result);
     console.log(`Wrote the data of ${result.manifest.countries.length} countries to ${outDir}`);
   } catch (error) {

@@ -1,21 +1,24 @@
 import { defineConfig } from 'vitest/config';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
-import { buildData, gitInfo } from './scripts/build-data.mjs';
+import { buildData, FLAGS_DIR, gitInfo } from './scripts/build-data.mjs';
+
+const flagsDir = resolve(fileURLToPath(new URL(`./${FLAGS_DIR}`, import.meta.url)));
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
 /**
  * The election data, compiled from resources/ (scripts/build-data.mjs): the dev server
  * serves it under data/ and reloads the page when a data file changes; a build writes it
- * to dist/data/, so the built site is complete. A broken data file fails the build.
+ * to dist/data/, so the built site is complete. A broken data file, or a country without
+ * a flag, fails the build.
  */
 function electionData(): Plugin {
   const resources = resolve(fileURLToPath(new URL('./resources', import.meta.url)));
-  const compile = () => buildData(resources, gitInfo(resources));
+  const compile = () => buildData(resources, {...gitInfo(resources), flagsDir});
   return {
     name: 'election-data',
     configureServer(server) {
@@ -51,12 +54,45 @@ function electionData(): Plugin {
   };
 }
 
+/**
+ * Every flag of flag-icons, served under flags/<code>.svg (the dev server) and written to
+ * dist/flags/ (a build), so the data can name any country without a new version of the
+ * app. A visitor downloads only the flags the country list shows.
+ */
+function flags(): Plugin {
+  return {
+    name: 'flags',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const code = /\/flags\/([a-z0-9-]+)\.svg(?:\?.*)?$/.exec(request.url ?? '')?.[1];
+        if (!code) {
+          next();
+          return;
+        }
+        try {
+          const svg = readFileSync(resolve(flagsDir, `${code}.svg`));
+          response.setHeader('Content-Type', 'image/svg+xml');
+          response.end(svg);
+        } catch {
+          response.statusCode = 404;
+          response.end();
+        }
+      });
+    },
+    generateBundle() {
+      for (const file of readdirSync(flagsDir).filter((name) => name.endsWith('.svg'))) {
+        this.emitFile({type: 'asset', fileName: `flags/${file}`, source: readFileSync(resolve(flagsDir, file))});
+      }
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
   // Relative asset URLs, so the build works from any folder - including the
   // /<repository>/ subfolder GitHub Pages serves it from.
   base: './',
-  plugins: [react(), electionData()],
+  plugins: [react(), electionData(), flags()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },

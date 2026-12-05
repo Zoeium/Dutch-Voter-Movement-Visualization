@@ -11,8 +11,9 @@ Every country lives in `resources/countries/<id>/`:
 | `parties/*.yaml`                         | One party: name, colour and relations to other parties          |
 
 The flag in the "Election data" selector comes from the [flag-icons](https://flagicons.lipis.dev/) package, by the
-country id as ISO 3166 code; `country.yaml` can name another code (`flag: gb` for `uk`). Add a new country's code to
-the flag list in `src/data/loader.ts`.
+country id as ISO 3166 code; `country.yaml` can name another code (`flag: gb` for `uk`). The site serves every flag
+of flag-icons, so a new country needs no change to the app; compiling the data fails when flag-icons has no flag with
+the country's code.
 
 An election id is its year, or `YYYY-MM` when a country held two elections in one year (`1974-02`).
 The data tests (`npm run test:data`) check every file; see `tests/data/consistency.test.ts`.

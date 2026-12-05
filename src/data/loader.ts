@@ -19,17 +19,10 @@ import schema from './schema.json';
 // country is first shown (loadCountryData).
 const DATA_URL = `${import.meta.env.BASE_URL}data/`;
 
-// Flags come from the flag-icons package, by ISO 3166 country code. Only the flags of the
-// countries with data are bundled: add a new country's code here (the data tests fail
-// for a country without a flag).
-const flagUrls = import.meta.glob<string>('/node_modules/flag-icons/flags/4x3/{nl,gb,de,se,fr,es,it,be,dk,no}.svg', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
-const flagByCode = new Map(
-  Object.entries(flagUrls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -'.svg'.length), url])
-);
+// Flags come from the flag-icons package, by ISO 3166 country code. The site serves every
+// one of them under flags/ (vite.config.ts), so the data can name any country; compiling
+// the data checks that its flag exists.
+const FLAGS_URL = `${import.meta.env.BASE_URL}flags/`;
 
 // The parsed files of the countries loaded so far, by kind and by their path
 // (countries/<id>/parties/<party>.yaml). Everything below reads from these.
@@ -111,7 +104,7 @@ export function loadCountries(): CountryInfo[] {
       id,
       name: {en: name.en ?? id, nl: name.nl ?? name.en ?? id},
       // The flag's country code is the country id, unless country.yaml names another (uk -> gb).
-      flagUrl: flagByCode.get(flag ?? id),
+      flagUrl: `${FLAGS_URL}${flag}.svg`,
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }

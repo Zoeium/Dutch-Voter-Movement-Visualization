@@ -1,4 +1,7 @@
 import {describe, expect, it} from 'vitest';
+import {existsSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {FLAGS_DIR} from '../../scripts/build-data.mjs';
 import {
   getCoalitionForElection,
   loadAllElections,
@@ -40,7 +43,9 @@ describe.each(countries.map((country) => [country.id, country] as const))('%s', 
   it('has a name in both interface languages and a flag', () => {
     expect(country.name.en.trim()).not.toBe('');
     expect(country.name.nl.trim()).not.toBe('');
-    expect(country.flagUrl).toBeTruthy();
+    // The site serves every flag of flag-icons under flags/ (vite.config.ts).
+    const flagFile = /flags\/([a-z0-9-]+\.svg)$/.exec(country.flagUrl ?? '')?.[1] ?? '';
+    expect(existsSync(resolve(FLAGS_DIR, flagFile)), `no flag ${country.flagUrl ?? ''}`).toBe(true);
   });
 
   describe('parties', () => {

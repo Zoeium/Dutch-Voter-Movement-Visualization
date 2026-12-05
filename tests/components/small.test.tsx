@@ -304,6 +304,13 @@ describe('CountrySelect', () => {
     expect(onChange).toHaveBeenCalledWith('se');
   });
 
+  it('shows a plain block for a flag that cannot be downloaded', () => {
+    const {container} = renderWithLanguage(<CountrySelect countries={countries} value="nl" onChange={vi.fn()}/>);
+    const flag = container.querySelector('img') as HTMLImageElement;
+    fireEvent.error(flag);
+    expect(container.querySelector('img')).toBeNull();
+  });
+
   it('sorts by the Dutch names in Dutch', () => {
     renderWithLanguage(<CountrySelect countries={countries} value="nl" onChange={vi.fn()}/>, 'nl');
     fireEvent.click(screen.getByRole('combobox'));

@@ -1,4 +1,4 @@
-import {useMemo} from 'react';
+import {useMemo, useState} from 'react';
 import type {CountryInfo} from '@/data/loader';
 import {useI18n} from '@/theme';
 import {Dropdown} from '@/components/Dropdown';
@@ -9,9 +9,18 @@ interface CountrySelectProps {
   onChange: (country: string) => void;
 }
 
+/** A country's flag; a plain block when it has none or the flag cannot be downloaded. */
 function Flag({country}: Readonly<{ country: CountryInfo }>) {
-  if (!country.flagUrl) return <span className="inline-block w-6 h-4 rounded-xs bg-app-btn-hover"/>;
-  return <img src={country.flagUrl} alt="" className="w-6 h-4 rounded-xs object-cover ring-1 ring-black/10 shrink-0"/>;
+  const [failed, setFailed] = useState(false);
+  if (!country.flagUrl || failed) return <span className="inline-block w-6 h-4 rounded-xs bg-app-btn-hover shrink-0"/>;
+  return (
+    <img
+      src={country.flagUrl}
+      alt=""
+      onError={() => setFailed(true)}
+      className="w-6 h-4 rounded-xs object-cover ring-1 ring-black/10 shrink-0"
+    />
+  );
 }
 
 /** Picks whose election data is shown: the countries with their flags, by name. */
