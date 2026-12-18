@@ -1,6 +1,6 @@
 import {useMemo, useState} from 'react';
 import type {CountryInfo} from '@/data/loader';
-import {useI18n} from '@/theme';
+import {useI18n} from '@/i18n';
 import {Dropdown} from '@/components/Dropdown';
 
 interface CountrySelectProps {

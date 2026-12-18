@@ -1,8 +1,9 @@
 import {describe, expect, it, vi} from 'vitest';
-import {fireEvent, render, renderHook, screen} from '@testing-library/react';
+import {fireEvent, render, renderHook, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {ThemeContext, translations, useI18n, useTheme} from '@/theme';
-import {DualRangeSlider, EmptyState, RangeControl, RibbonGradient} from '@/components/shared';
+import {ThemeContext, useTheme} from '@/theme';
+import {translations, useI18n} from '@/i18n';
+import {DualRangeSlider, EmptyState, Panel, PartyChip, RangeControl, RibbonGradient, SegmentedControl} from '@/components/shared';
 import {ErrorBoundary} from '@/components/ErrorBoundary';
 import HomePage from '@/components/HomePage';
 import CountrySelect from '@/components/CountrySelect';
@@ -109,6 +110,52 @@ describe('EmptyState', () => {
   it('shows its message', () => {
     render(<EmptyState message="Nothing here"/>);
     expect(screen.getByText('Nothing here')).toBeTruthy();
+  });
+});
+
+describe('PartyChip', () => {
+  it('fills a chosen party with its colour, with readable text, and says it is chosen', () => {
+    const onClick = vi.fn();
+    const chip = (selected: boolean) => (
+      <PartyChip label="VVD" color="#ffff00" selected={selected} onClick={onClick} ringOffsetClass="ring-offset-app-card">
+        <span>(34)</span>
+      </PartyChip>
+    );
+    const {rerender} = render(chip(false));
+    const button = screen.getByRole('button');
+    expect(button.textContent).toBe('VVD(34)');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(button.style.backgroundColor).toBe('');
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    rerender(chip(true));
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button.className).toContain('ring-offset-app-card');
+    // Black reads better than white on yellow.
+    expect(button.style.color).toBe('rgb(0, 0, 0)');
+  });
+});
+
+describe('SegmentedControl', () => {
+  it('names its group by its label and marks the option that is on', () => {
+    const onChange = vi.fn();
+    render(
+      <SegmentedControl label="Sort" options={[{value: 'a', label: 'First'}, {value: 'b', label: 'Second'}]} value="a" onChange={onChange}/>
+    );
+    const group = screen.getByRole('group', {name: 'Sort'});
+    expect(within(group).getAllByRole('button').map((button) => button.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+    fireEvent.click(screen.getByRole('button', {name: 'Second'}));
+    expect(onChange).toHaveBeenCalledWith('b');
+  });
+});
+
+describe('Panel', () => {
+  it('puts its content in a card, padded as asked', () => {
+    render(<Panel className="p-5"><p>Inside</p></Panel>);
+    const panel = screen.getByText('Inside').parentElement as HTMLElement;
+    expect(panel.className).toContain('p-5');
+    expect(panel.className).not.toContain('p-4');
   });
 });
 

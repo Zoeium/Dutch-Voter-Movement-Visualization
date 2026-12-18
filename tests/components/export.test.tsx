@@ -70,12 +70,15 @@ describe('copyShareUrl', () => {
 describe('exportCsv', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('downloads the rows, quoting cells that need it', async () => {
+  it('downloads the rows in UTF-8 with a byte order mark, quoting cells that need it', async () => {
     vi.useFakeTimers();
     const files = captureDownloads();
-    exportCsv(['Party', 'Votes'], [['VVD', 100], ['a, "b"', 2]], 'compare.csv');
+    exportCsv(['Party', 'Votes'], [['VVD', 100], ['a, "b"', 2], ['Les Républicains', 3]], 'compare.csv');
     expect(files[0]?.name).toBe('compare.csv');
-    expect(await files[0]?.blob.text()).toBe('Party,Votes\nVVD,100\n"a, ""b""",2');
+    const bytes = new Uint8Array(await (files[0]?.blob as Blob).arrayBuffer());
+    expect([...bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    // text() decodes as UTF-8 and drops the byte order mark.
+    expect(await files[0]?.blob.text()).toBe('Party,Votes\nVVD,100\n"a, ""b""",2\nLes Républicains,3');
     vi.runAllTimers();
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:test');
   });

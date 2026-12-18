@@ -99,7 +99,11 @@ export function exportSvg(svgElement: SVGSVGElement, filename: string): void {
   downloadBlob(blob, filename);
 }
 
-/** Download data as a CSV file. */
+// A byte order mark first: without it, Excel reads the file in the local code page and
+// garbles letters such as the é of Les Républicains.
+const UTF8_BOM = String.fromCodePoint(0xfeff);
+
+/** Download data as a CSV file in UTF-8. */
 export function exportCsv(headers: string[], rows: (string | number)[][], filename: string): void {
   const escapeCell = (value: string | number) => {
     const str = String(value);
@@ -114,7 +118,7 @@ export function exportCsv(headers: string[], rows: (string | number)[][], filena
     ...rows.map((row) => row.map(escapeCell).join(',')),
   ].join('\n');
 
-  const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8'});
+  const blob = new Blob([UTF8_BOM, csvContent], {type: 'text/csv;charset=utf-8'});
   downloadBlob(blob, filename);
 }
 

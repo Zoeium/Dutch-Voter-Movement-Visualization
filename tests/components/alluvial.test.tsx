@@ -1,9 +1,9 @@
-import {describe, expect, it, vi} from 'vitest';
+import {beforeAll, describe, expect, it, vi} from 'vitest';
 import {act, fireEvent, screen} from '@testing-library/react';
 import AlluvialDiagram from '@/components/AlluvialDiagram';
 import {buildMultiElectionFlows, getPartyDisplayName, loadElections, loadParties} from '@/data/loader';
 import {formatElectionLabel} from '@/components/diagramUtils';
-import {renderWithLanguage} from './render';
+import {addAppStylesheet, fillOpacity, renderWithLanguage} from './render';
 import {resizeAll} from './setup';
 
 const elections = loadElections('nl');
@@ -27,6 +27,8 @@ function firstColumnLabels(container: HTMLElement): string[] {
 }
 
 describe('AlluvialDiagram', () => {
+  beforeAll(addAppStylesheet);
+
   it('draws a column per election with ribbons between them', () => {
     const {container} = renderFlows();
     for (const label of labels) expect(screen.getAllByText(label).length).toBeGreaterThan(0);
@@ -53,16 +55,17 @@ describe('AlluvialDiagram', () => {
     expect(node.querySelector('title')?.textContent).toMatch(/^.+: [\d,]+ votes$/);
     const ribbon = container.querySelector('path') as SVGPathElement;
     expect(ribbon.querySelector('title')?.textContent).toMatch(/^.+ → .+: [\d,]+ votes$/);
+    expect(fillOpacity(ribbon)).toBe('0.35');
 
     fireEvent.mouseEnter(node);
-    const faded = [...container.querySelectorAll('rect[width="16"]')].filter((rect) => rect.getAttribute('fill-opacity') === '0.3');
+    const faded = [...container.querySelectorAll('rect[width="16"]')].filter((rect) => fillOpacity(rect) === '0.3');
     expect(faded.length).toBeGreaterThan(0);
     fireEvent.mouseLeave(node);
 
     fireEvent.mouseEnter(ribbon);
-    expect(ribbon.getAttribute('fill-opacity')).toBe('0.7');
+    expect(fillOpacity(ribbon)).toBe('0.7');
     fireEvent.mouseLeave(ribbon);
-    expect(ribbon.getAttribute('fill-opacity')).toBe('0.35');
+    expect(fillOpacity(ribbon)).toBe('0.35');
   });
 
   it('draws every node at least one label line tall, so neighbouring labels do not overlap', () => {
@@ -79,13 +82,20 @@ describe('AlluvialDiagram', () => {
     const nodes = [...container.querySelectorAll('rect[width="16"]')];
     const d66 = nodes.filter((rect) => rect.nextElementSibling?.textContent === 'D66');
     expect(d66).toHaveLength(labels.length);
+    const ribbons = [...container.querySelectorAll('path')];
     fireEvent.mouseEnter(d66[0] as Element);
-    expect(d66.every((rect) => rect.getAttribute('fill-opacity') === '1')).toBe(true);
+    expect(d66.every((rect) => fillOpacity(rect) === '1')).toBe(true);
+    // The flows of D66 stay as they are; the others nearly disappear.
+    const isD66Flow = (path: Element) => {
+      const [from = '', to = ''] = (path.querySelector('title')?.textContent ?? '').split(/ → |: /);
+      return from === 'D66' || to === 'D66';
+    };
+    expect(new Set(ribbons.filter(isD66Flow).map(fillOpacity))).toEqual(new Set(['0.35']));
+    expect(new Set(ribbons.filter((path) => !isD66Flow(path)).map(fillOpacity))).toEqual(new Set(['0.06']));
     fireEvent.mouseLeave(d66[0] as Element);
 
-    const ribbons = [...container.querySelectorAll('path')];
     fireEvent.mouseEnter(ribbons[0] as Element);
-    expect(ribbons[1]?.getAttribute('fill-opacity')).toBe('0.15');
+    expect(fillOpacity(ribbons[1] as Element)).toBe('0.15');
   });
 
   it('follows the width of its container', () => {

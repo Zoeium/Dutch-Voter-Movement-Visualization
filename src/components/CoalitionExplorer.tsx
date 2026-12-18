@@ -1,11 +1,11 @@
-import {useMemo, useState} from 'react';
+import {useMemo} from 'react';
 import {Check, X, Users} from 'lucide-react';
 import type {CoalitionData, PartyInfo} from '@/types';
 import {getCoalitionForElection, getPartyColor, getPartyDisplayName} from '@/data/loader';
-import {useI18n} from '@/theme';
-import {fillTemplate, formatElectionLabel, partyButtonClass, readableTextColor} from '@/components/diagramUtils';
+import {useI18n} from '@/i18n';
+import {fillTemplate, formatElectionLabel, readableTextColor} from '@/components/diagramUtils';
 import {createChamberLayout, type PartySeat} from '@/components/chamberLayout';
-import {EmptyState} from '@/components/shared';
+import {EmptyState, Panel, PartyChip} from '@/components/shared';
 import {Dropdown} from '@/components/Dropdown';
 
 /** The election explored and the parties chosen for a coalition. */
@@ -17,11 +17,13 @@ export interface CoalitionSelection {
 interface CoalitionExplorerProps {
   coalitions: CoalitionData[];
   parties: PartyInfo[];
-  /** The election and parties to start with; the latest election and no parties when left out. */
-  selection?: CoalitionSelection;
-  /** Called when the visitor picks another election or party, so it is kept and shared. */
-  onSelectionChange?: (selection: CoalitionSelection) => void;
+  /** The election explored and the parties chosen; the latest election and no parties when undefined. */
+  selection: CoalitionSelection | undefined;
+  /** Called with the election or parties the visitor picks. */
+  onSelectionChange: (selection: CoalitionSelection) => void;
 }
+
+const NO_PARTIES: readonly string[] = [];
 
 // Seats of parties that are not chosen: a pale tint of the party colour.
 const UNSELECTED_SEAT_OPACITY = 0.22;
@@ -36,16 +38,10 @@ export default function CoalitionExplorer({coalitions, parties, selection, onSel
   );
 
   // An election from a shared link only counts when it has seat data.
-  const initialYear = selection && yearsWithSeats.includes(selection.year) ? selection.year : yearsWithSeats[0] ?? '';
-  const [selectedYear, setSelectedYear] = useState<string>(initialYear);
-  const [selectedParties, setSelectedParties] = useState<Set<string>>(
-    new Set(initialYear === selection?.year ? selection.parties : [])
-  );
-  const select = (year: string, chosen: Set<string>) => {
-    setSelectedYear(year);
-    setSelectedParties(chosen);
-    onSelectionChange?.({year, parties: [...chosen]});
-  };
+  const selectedYear = selection && yearsWithSeats.includes(selection.year) ? selection.year : yearsWithSeats[0] ?? '';
+  const chosenParties = selectedYear === selection?.year ? selection.parties : NO_PARTIES;
+  const selectedParties = useMemo(() => new Set(chosenParties), [chosenParties]);
+  const select = (year: string, chosen: Iterable<string>) => onSelectionChange({year, parties: [...chosen]});
 
   const coalitionForYear = useMemo(
     () => getCoalitionForElection(selectedYear, coalitions),
@@ -91,7 +87,7 @@ export default function CoalitionExplorer({coalitions, parties, selection, onSel
     [allPartiesWithSeats, selectedParties]
   );
 
-  const handleYearChange = (year: string) => select(year, new Set());
+  const handleYearChange = (year: string) => select(year, NO_PARTIES);
 
   const toggleParty = (partyId: string) => {
     const next = new Set(selectedParties);
@@ -102,7 +98,7 @@ export default function CoalitionExplorer({coalitions, parties, selection, onSel
 
   const selectActualCoalition = () => {
     if (!coalitionForYear) return;
-    select(selectedYear, new Set(coalitionForYear.coalition));
+    select(selectedYear, coalitionForYear.coalition);
   };
 
   if (yearsWithSeats.length === 0) return <EmptyState message={t('coalitionNoSeatData')}/>;
@@ -118,7 +114,7 @@ export default function CoalitionExplorer({coalitions, parties, selection, onSel
       />
 
       {/* Majority meter */}
-      <div className="bg-app-card rounded-xl p-5 border border-app-border">
+      <Panel className="p-5">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Users className="w-5 h-5 text-app-good"/>
@@ -134,7 +130,7 @@ export default function CoalitionExplorer({coalitions, parties, selection, onSel
           data-export-chart
           viewBox="0 0 600 330"
           role="img"
-          aria-label={t('chamberSummary').replace('{selected}', String(selectedTotal)).replace('{total}', String(totalSeats)).replace('{majority}', String(majority))}
+          aria-label={fillTemplate(t('chamberSummary'), {selected: selectedTotal, total: totalSeats, majority})}
           className="mx-auto block w-full max-w-3xl"
         >
           <path
@@ -210,11 +206,11 @@ export default function CoalitionExplorer({coalitions, parties, selection, onSel
             </>
           )}
         </div>
-      </div>
+      </Panel>
 
       {/* Actual coalition comparison */}
       {actualCoalitionParties.length > 0 && (
-        <div className="bg-app-card rounded-xl p-4 border border-app-border">
+        <Panel>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-app-heading">{t('coalitionActual')}: {coalitionForYear?.name}</h3>
             <button
@@ -248,43 +244,31 @@ export default function CoalitionExplorer({coalitions, parties, selection, onSel
               {actualTotal}{actualSupportParties.length > 0 ? ` (+${supportSeats})` : ''} {t('coalitionSeatsLabel')}
             </span>
           </div>
-        </div>
+        </Panel>
       )}
 
       {/* Party selector */}
       <div>
         <h3 className="text-sm font-semibold text-app-heading mb-3">{t('coalitionSelectParties')}</h3>
         <div className="flex flex-wrap gap-2">
-          {allPartiesWithSeats.map((p) => {
-            const isSelected = selectedParties.has(p.partyId);
-            return (
-              <button
-                type="button"
-                key={p.partyId}
-                onClick={() => toggleParty(p.partyId)}
-                className={partyButtonClass(isSelected, 'ring-offset-app-card')}
-                style={
-                  isSelected
-                    ? {
-                      backgroundColor: p.color,
-                      color: readableTextColor(p.color),
-                      boxShadow: `0 0 0 2px ${p.color}`,
-                    }
-                    : undefined
-                }
-              >
-                <span className="w-3 h-3 rounded-full" style={{backgroundColor: p.color}}/>
-                {p.label}
-                <span className="opacity-75">({p.seats})</span>
-              </button>
-            );
-          })}
+          {allPartiesWithSeats.map((p) => (
+            <PartyChip
+              key={p.partyId}
+              label={p.label}
+              color={p.color}
+              selected={selectedParties.has(p.partyId)}
+              onClick={() => toggleParty(p.partyId)}
+              ringOffsetClass="ring-offset-app-card"
+            >
+              <span className="opacity-75">({p.seats})</span>
+            </PartyChip>
+          ))}
         </div>
       </div>
 
       {/* Selected parties breakdown */}
       {selectedParties.size > 0 && (
-        <div className="bg-app-card rounded-xl p-4 border border-app-border">
+        <Panel>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-app-heading">
               {selectedParties.size} {t('coalitionSelectParties').toLowerCase()}
@@ -310,7 +294,7 @@ export default function CoalitionExplorer({coalitions, parties, selection, onSel
                 </div>
               ))}
           </div>
-        </div>
+        </Panel>
       )}
     </div>
   );

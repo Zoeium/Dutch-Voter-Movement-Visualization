@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:data": "node scripts/build-data.mjs",
+    "build:data": "node scripts/build-data.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.node.json",
@@ -14,10 +14,10 @@
     "test:unit": "vitest run --project unit",
     "test:data": "vitest run --project data",
     "test:coverage": "vitest run --coverage",
-    "release": "node scripts/release.mjs",
-    "release:major": "node scripts/release.mjs major",
-    "release:minor": "node scripts/release.mjs minor",
-    "release:patch": "node scripts/release.mjs patch"
+    "release": "node scripts/release.ts",
+    "release:major": "node scripts/release.ts major",
+    "release:minor": "node scripts/release.ts minor",
+    "release:patch": "node scripts/release.ts patch"
   },
   "dependencies": {
     "flag-icons": "7.6.0",
@@ -28,11 +28,10 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
-    "@types/js-yaml": "^4.0.9",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -46,7 +45,6 @@
     "eslint-plugin-sonarjs": "^4.2.2",
     "globals": "^17.14.0",
     "jsdom": "^31.0.1",
-    "postcss": "^8.4.35",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.3.0",
@@ -57,6 +55,6 @@
     "minimatch": "^11.0.9"
   },
   "engines": {
-    "node": "^22.12.0 || >=24.0.0"
+    "node": "^22.18.0 || >=24.0.0"
   }
 }

@@ -88,3 +88,32 @@ export interface CoalitionData {
   support?: string[];
   seats: Record<string, number>;
 }
+
+// The compiled data the site downloads: scripts/build-data.ts writes it, the loader reads it.
+
+/** One country in manifest.json. */
+export interface ManifestCountry {
+  id: string;
+  name: Partial<Record<'en' | 'nl', string>>;
+  /** Code of the country's flag in flag-icons: the country id, or the flag named in country.yaml. */
+  flag: string;
+  /** Name of the country's data file, next to the manifest. */
+  file: string;
+}
+
+/** manifest.json: every country, and the version of the data. */
+export interface Manifest {
+  /** Version of the data layout (src/data/schema.json). */
+  schema: number;
+  /** When the data last changed (ISO 8601), or null when unknown. */
+  updated: string | null;
+  /** The commit the data was built from, or null when unknown. */
+  commit: string | null;
+  countries: ManifestCountry[];
+}
+
+/** One country's data file: every parsed YAML file by its path inside the country's folder. */
+export interface CountryDataFile {
+  id: string;
+  files: Record<string, unknown>;
+}

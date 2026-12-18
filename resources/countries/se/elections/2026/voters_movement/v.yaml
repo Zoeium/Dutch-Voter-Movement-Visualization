@@ -1,0 +1,10 @@
+party: v
+vote_last_election_in_percentile:
+  v: 66
+  s: 20
+  mp: 5
+  m: 3
+  c: 2
+  sd: 1
+  kd: 1
+  l: 1

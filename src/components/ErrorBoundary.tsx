@@ -1,5 +1,5 @@
 import {Component, type ErrorInfo, type ReactNode} from 'react';
-import {translations, type Language} from '@/theme';
+import {translations, type Language} from '@/i18n';
 
 /** The boundary sits outside the language context, so read the language App set on <html>. */
 function getPageLanguage(): Language {

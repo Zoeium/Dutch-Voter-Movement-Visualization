@@ -1,0 +1,11 @@
+# Inflow composition from SVT's exit poll (Valu 2026, more than 13,000 voters at 93 polling
+# stations and 68 early-voting stations, with KTH and the University of Gothenburg): each party's
+# 2026 voters by their 2022 vote, in whole per cent, as published after SVT reweighted Valu to the
+# preliminary result on 14 September 2026; the 2022 vote is weighted to the 2022 result. Only
+# voters who voted for a party in both elections count: first-time voters, blank voters,
+# non-voters and voters who do not remember are left out. Voters of other parties count in the
+# shares but are not published, so each party's shares add up to 99 or 100, and there is no
+# breakdown of the other parties' 2026 voters. Shares of 0 are left out.
+source:
+  name: 'SVT, vallokalsundersökningen Valu 2026: så har väljarna rört sig'
+  url: https://www.svt.se/nyheter/sa-har-valjarna-rort-sig

@@ -1,6 +1,6 @@
 import {TriangleAlert} from 'lucide-react';
 import type {ElectionYear} from '@/types';
-import {useI18n} from '@/theme';
+import {useI18n} from '@/i18n';
 import {fillTemplate, formatElectionLabel, formatFullDate} from '@/components/diagramUtils';
 
 /**

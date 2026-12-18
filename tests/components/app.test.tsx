@@ -1,7 +1,9 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import App from '@/App';
-import {translations} from '@/theme';
+import {ErrorBoundary} from '@/components/ErrorBoundary';
+import {createDataStore, dataStore} from '@/data/loader';
+import {translations} from '@/i18n';
 import {chooseOption, dropdownValue} from './render';
 import {serveData} from '../preload';
 
@@ -58,15 +60,20 @@ describe('App', () => {
   it('filters the voter movements by party, sorts them and narrows the years', () => {
     const {container} = openApp('?tab=alluvial');
     const partyButton = screen.getByRole('button', {name: 'VVD'});
+    const allParties = screen.getByRole('button', {name: en.allParties});
+    expect([partyButton, allParties].map((button) => button.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
     fireEvent.click(partyButton);
     expect(partyButton.style.backgroundColor).not.toBe('');
+    expect([partyButton, allParties].map((button) => button.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
     fireEvent.click(partyButton);
     fireEvent.click(partyButton);
     fireEvent.click(screen.getByRole('button', {name: en.allParties}));
     expect(partyButton.style.backgroundColor).toBe('');
 
-    fireEvent.click(screen.getByRole('button', {name: en.sortAlphabetical}));
-    fireEvent.click(screen.getByRole('button', {name: en.sortByVotes}));
+    const sort = within(screen.getByRole('group', {name: en.sort}));
+    fireEvent.click(sort.getByRole('button', {name: en.sortAlphabetical}));
+    expect(sort.getByRole('button', {name: en.sortAlphabetical}).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(sort.getByRole('button', {name: en.sortByVotes}));
 
     fireEvent.change(screen.getByLabelText(en.rangeEnd), {target: {value: '1'}});
     fireEvent.change(screen.getByLabelText(en.rangeStart), {target: {value: '1'}});
@@ -174,42 +181,35 @@ describe('App', () => {
   });
 
   it('shows a loading note until a country’s data is downloaded on the first visit', async () => {
-    // A fresh loader has no country loaded yet, as on a visitor's first page load.
-    vi.resetModules();
-    const {default: FreshApp} = await import('@/App');
+    // A new store has downloaded nothing yet, as on a visitor's first page load.
     window.history.replaceState({}, '', '/app/');
-    render(<FreshApp/>);
+    render(<App store={createDataStore()}/>);
     expect(screen.getByText(en.loadingData)).toBeTruthy();
     expect(await screen.findByText(en.homeTitle)).toBeTruthy();
   });
 
   it('shows the error page when a country’s data cannot be downloaded', async () => {
-    vi.resetModules();
-    vi.doMock('@/data/loader', async (importOriginal) => ({
-      ...(await importOriginal<typeof import('@/data/loader')>()),
+    const offline = {
+      ...dataStore,
       isCountryLoaded: () => false,
       loadCountryData: () => Promise.reject(new Error('offline')),
-    }));
-    const [{default: FreshApp}, {ErrorBoundary}] = await Promise.all([import('@/App'), import('@/components/ErrorBoundary')]);
+    };
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const silence = (event: ErrorEvent) => event.preventDefault();
     window.addEventListener('error', silence);
     window.history.replaceState({}, '', '/app/');
-    render(<ErrorBoundary><FreshApp/></ErrorBoundary>);
+    render(<ErrorBoundary><App store={offline}/></ErrorBoundary>);
     expect(await screen.findByText('offline')).toBeTruthy();
     window.removeEventListener('error', silence);
-    vi.doUnmock('@/data/loader');
   });
 
   it('shows a loading note in the visitor’s language, then the error page when the country list cannot be downloaded', async () => {
-    vi.resetModules();
     globalThis.fetch = () => Promise.resolve(new Response('Server error', {status: 500}));
-    const [{default: FreshApp}, {ErrorBoundary}] = await Promise.all([import('@/App'), import('@/components/ErrorBoundary')]);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const silence = (event: ErrorEvent) => event.preventDefault();
     window.addEventListener('error', silence);
     window.history.replaceState({}, '', '/app/?lang=nl');
-    render(<ErrorBoundary><FreshApp/></ErrorBoundary>);
+    render(<ErrorBoundary><App store={createDataStore()}/></ErrorBoundary>);
     expect(screen.getByText(nl.loadingData)).toBeTruthy();
     expect(await screen.findByText(/manifest\.json: 500/)).toBeTruthy();
     window.removeEventListener('error', silence);

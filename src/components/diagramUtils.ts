@@ -3,7 +3,7 @@
  * ribbon geometry) so those definitions live in exactly one place.
  */
 
-import type {Language} from '@/theme';
+import type {Language} from '@/i18n';
 
 /** Tailwind class for an active/inactive toggle button. */
 export const toggleButtonClass = (active: boolean): string =>
@@ -164,14 +164,13 @@ export function sliceByIndexRange<T>(items: T[], start: number, end: number): T[
   return items.filter((_, index) => index >= start && index <= end);
 }
 
-/** Build a DOM-id-safe identifier for a gradient (sanitises every part). */
-export function buildGradientId(...parts: Array<string | number>): string {
-  return ['grad', ...parts].join('-').replace(/[^a-zA-Z0-9_-]/g, '-');
-}
-
-/** Build a DOM-id-safe identifier for a stripe pattern (definition + reference). */
-export function buildStripeId(...parts: Array<string | number>): string {
-  return ['stripes', ...parts].join('-').replace(/[^a-zA-Z0-9_-]/g, '-');
+/**
+ * The id of an SVG definition (a gradient, pattern or clip path), safe to refer to with
+ * url(#id): its kind and parts joined by dashes, with any other character than a letter,
+ * digit, dash or underscore turned into a dash. `svgId('clip', 'turnout', '1974-02')`.
+ */
+export function svgId(kind: string, ...parts: Array<string | number>): string {
+  return [kind, ...parts].join('-').replace(/[^a-zA-Z0-9_-]/g, '-');
 }
 
 /** Fill the {name} placeholders of a translated text: ('{n} seats', {n: 3}) gives '3 seats'. */
@@ -179,11 +178,6 @@ export function fillTemplate(template: string, values: Record<string, string | n
   return template.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
     name in values ? String(values[name]) : placeholder
   );
-}
-
-/** Build a DOM-id-safe identifier for a clip path (definition + reference). */
-export function buildClipId(...parts: Array<string | number>): string {
-  return ['clip', ...parts].join('-').replace(/[^a-zA-Z0-9_-]/g, '-');
 }
 
 /**

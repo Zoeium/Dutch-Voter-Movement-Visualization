@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths:
       - 'resources/**'
-      - 'scripts/build-data.mjs'
+      - 'scripts/build-data.ts'
       - '.github/workflows/data.yml'
   workflow_dispatch:
 
@@ -28,15 +28,11 @@ jobs:
     outputs:
       publish: ${{ steps.release.outputs.fits }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The whole history, so the manifest names the last commit that changed the data.
           fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup
       - name: Check the data
         run: npm run test:data
 
@@ -72,14 +68,14 @@ jobs:
         if: steps.release.outputs.fits == 'true'
         # Checks the flags against those the released site serves.
         run: |
-          node scripts/build-data.mjs site/data --flags site/flags
+          node scripts/build-data.ts site/data --flags site/flags
           {
             echo "Publishing the data of $(git log -1 --format='%h (%cs)' -- resources) with release ${{ steps.release.outputs.tag }}:"
             echo
             node -e "for (const c of require('./site/data/manifest.json').countries) console.log('- ' + c.name.en)"
           } >> "$GITHUB_STEP_SUMMARY"
       - if: steps.release.outputs.fits == 'true'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
@@ -96,4 +92,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

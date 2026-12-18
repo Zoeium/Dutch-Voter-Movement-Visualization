@@ -1,6 +1,7 @@
 // Party lineage between parliament columns: continuations, mergers, splits,
 // temporary alliances and parties rejoining. Pure, so it can be tested on its own.
 import type {PartyInfo} from '@/types';
+import {findParty, partyIndex} from '@/data/partyIndex';
 
 /** The part of a party block the lineage needs: its own key and its resolved identity. */
 export interface LineageBlock {
@@ -8,30 +9,14 @@ export interface LineageBlock {
   canonical: string;
 }
 
-export function getSplitParents(party: string, parties: PartyInfo[]): string[] {
-  // Prefer the party's own entry over the `previous_names` fallback: `ppr` is also
-  // a previous name of groenlinks, and groenlinks sorts first, so a combined
-  // lookup would return groenlinks (no split_off) and never read ppr.yaml.
-  const exact = parties.find((x) => x.party === party);
-  if (exact) return exact.split_off ?? [];
-
-  const viaPreviousName = parties.find((x) => x.previous_names?.includes(party));
-  return viaPreviousName?.split_off ?? [];
-}
-
 export type LineageEdge<T extends LineageBlock = LineageBlock> = { from: T; to: T };
+
+/** Each party's relations to others, by its own id. */
+type Relations = ReadonlyMap<string, PartyInfo>;
 
 /** Party ids present in a column, to tell appearing and disappearing parties apart. */
 function partiesIn(list: LineageBlock[]): Set<string> {
   return new Set(list.map((block) => block.party));
-}
-
-function relationsOf(parties: PartyInfo[]): Map<string, PartyInfo> {
-  const byParty = new Map<string, PartyInfo>();
-  for (const party of parties) {
-    if (!byParty.has(party.party)) byParty.set(party.party, party);
-  }
-  return byParty;
 }
 
 function pushUnique<T extends LineageBlock>(edges: LineageEdge<T>[], from: T, to: T): void {
@@ -50,7 +35,7 @@ function pushUnique<T extends LineageBlock>(edges: LineageEdge<T>[], from: T, to
  */
 export function collectMergeEdges<T extends LineageBlock>(colBlocks: T[][], parties: PartyInfo[]): LineageEdge<T>[] {
   const edges: LineageEdge<T>[] = [];
-  const relations = relationsOf(parties);
+  const relations = partyIndex(parties).byKey;
 
   for (const [previousList, list] of adjacentPairs(colBlocks)) {
     const step = {
@@ -78,7 +63,7 @@ function appendDisappearingEdges<T extends LineageBlock>(
   previousList: T[],
   list: T[],
   current: Set<string>,
-  relations: Map<string, PartyInfo>
+  relations: Relations
 ): void {
   for (const from of previousList.filter((block) => !current.has(block.party))) {
     for (const to of list.filter((block) => continuesInto(from, block, relations))) pushUnique(edges, from, to);
@@ -104,7 +89,7 @@ function mergeSourcesOf<T extends LineageBlock>(block: T, info: PartyInfo | unde
 }
 
 /** A disappearing party continues in `to`: its successor, or the party it rejoined. */
-function continuesInto(from: LineageBlock, to: LineageBlock, relations: Map<string, PartyInfo>): boolean {
+function continuesInto(from: LineageBlock, to: LineageBlock, relations: Relations): boolean {
   const successorOf = relations.get(to.party)?.previous_names ?? [];
   const rejoined = relations.get(from.party)?.rejoined ?? [];
   return successorOf.includes(from.party) || rejoined.includes(to.party) || rejoined.includes(to.canonical);
@@ -113,21 +98,17 @@ function continuesInto(from: LineageBlock, to: LineageBlock, relations: Map<stri
 /**
  * Lines out of a party into one that appears or reappears in the next column: a party
  * splitting off (split_off), and members leaving an alliance that ended (alliance_of).
- * In the first column, a split from a party in the same column is still shown.
+ * Nothing leads into the first column: a split before it happened before the first
+ * cabinet shown.
  */
 export function collectSplitEdges<T extends LineageBlock>(colBlocks: T[][], parties: PartyInfo[]): LineageEdge<T>[] {
   const edges: LineageEdge<T>[] = [];
-  const relations = relationsOf(parties);
+  const relations = partyIndex(parties).byKey;
 
-  for (const [colIndex, list] of colBlocks.entries()) {
-    const isFirst = colIndex === 0;
-    const previousList = colBlocks[colIndex - 1] ?? [];
+  for (const [previousList, list] of adjacentPairs(colBlocks)) {
     const previousPresent = partiesIn(previousList);
-    const appearing = list.filter((block) => isFirst || !previousPresent.has(block.party));
-
-    for (const block of appearing) {
-      // In the first column the parent can only be found in the same column.
-      const from = splitParentBlock(block, isFirst ? list : previousList, parties);
+    for (const block of list.filter((candidate) => !previousPresent.has(candidate.party))) {
+      const from = splitParentBlock(block, previousList, parties);
       if (from) pushUnique(edges, from, block);
       for (const alliance of alliancesLeftBy(block, previousList, relations)) pushUnique(edges, alliance, block);
     }
@@ -137,14 +118,17 @@ export function collectSplitEdges<T extends LineageBlock>(colBlocks: T[][], part
 }
 
 /** Alliances in the previous column that `block` was part of: it runs on its own again. */
-function alliancesLeftBy<T extends LineageBlock>(block: T, previousList: T[], relations: Map<string, PartyInfo>): T[] {
+function alliancesLeftBy<T extends LineageBlock>(block: T, previousList: T[], relations: Relations): T[] {
   return previousList.filter((alliance) => (relations.get(alliance.party)?.alliance_of ?? []).includes(block.party));
 }
 
-/** The block of the party `block` split off from, if it is among `candidates`. */
+/**
+ * The block of the party `block` split off from, if it is among `candidates`. The party's
+ * own entry comes before the previous names: `ppr` is also a previous name of groenlinks,
+ * which sorts first, so looking up by name alone would never read ppr.yaml.
+ */
 function splitParentBlock<T extends LineageBlock>(block: T, candidates: T[], parties: PartyInfo[]): T | undefined {
-  const parent = getSplitParents(block.party, parties)[0];
+  const parent = findParty(block.party, parties)?.split_off?.[0];
   if (!parent) return undefined;
-  const from = candidates.find((candidate) => candidate.party === parent || candidate.canonical === parent);
-  return from === block ? undefined : from;
+  return candidates.find((candidate) => candidate.party === parent || candidate.canonical === parent);
 }

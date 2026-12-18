@@ -1,24 +1,22 @@
-import {useMemo, useState} from 'react';
+import {Fragment, useMemo, useState} from 'react';
 import type {ElectionYear} from '@/types';
-import {EmptyState} from '@/components/shared';
-import {DEFAULT_TURNOUT_VIEW, type ScaleMode, type SegmentKind, type TurnoutView} from '@/components/turnoutView';
+import {EmptyState, SegmentedControl} from '@/components/shared';
+import type {ScaleMode, SegmentKind, TurnoutView} from '@/components/turnoutView';
 import {
-  buildClipId,
-  buildStripeId,
+  svgId,
   formatElectionLabel,
   formatNumber,
   formatPct,
   niceTicks,
-  toggleButtonClass,
 } from '@/components/diagramUtils';
-import {useI18n, type Language, type TranslationKey} from '@/theme';
+import {useI18n, type Language, type TranslationKey} from '@/i18n';
 
 interface TurnoutDiagramProps {
   elections: ElectionYear[];
-  /** The scale and hidden categories to start with; counts with everything shown when left out. */
-  view?: TurnoutView;
-  /** Called when the visitor changes the scale or a category, so it is kept and shared. */
-  onViewChange?: (view: TurnoutView) => void;
+  /** The scale, and the categories that are hidden. */
+  view: TurnoutView;
+  /** Called with the view the visitor asks for: another scale, or a category shown or hidden. */
+  onViewChange: (view: TurnoutView) => void;
 }
 
 // Smallest scale the chart is drawn at; below this it scrolls sideways instead.
@@ -29,11 +27,6 @@ const LABEL_SPACE = 80;
 // The turnout label goes inside the non-voters' segment when it is at least this tall,
 // right above the line between voters and non-voters; above the bar otherwise.
 const INSIDE_LABEL_MIN_HEIGHT = 34;
-
-interface HoveredSegment {
-  year: string;
-  segment: SegmentKind;
-}
 
 interface TurnoutBar {
   year: string;
@@ -49,12 +42,8 @@ interface TurnoutBar {
   isCombined: boolean; // true if blanco and invalid are combined
 }
 
-interface SegmentValues {
-  valid: number;
-  blanco: number;
-  nonValid: number;
-  notVoted: number;
-}
+/** A bar's value in each category, in people or in per cent of the electorate. */
+type SegmentValues = Record<SegmentKind, number>;
 
 // Theme colours (index.css), checked for contrast against the card in both themes.
 const EMERALD = 'var(--c-turnout-valid)';
@@ -63,6 +52,44 @@ const RED = 'var(--c-turnout-invalid)';
 const SLATE = 'var(--c-turnout-not-voted)';
 // Text drawn on the non-voters' colour (checked for contrast in contrast.test.ts).
 const ON_SLATE = 'var(--c-turnout-on-not-voted)';
+
+// The categories from the bottom of a bar up: the votes, then the non-voters on top.
+const STACK: readonly {kind: SegmentKind; color: string}[] = [
+  {kind: 'valid', color: EMERALD},
+  {kind: 'blanco', color: EMBER},
+  {kind: 'invalid', color: RED},
+  {kind: 'notVoted', color: SLATE},
+];
+
+interface PlacedSegment {
+  kind: SegmentKind;
+  color: string;
+  y: number;
+  height: number;
+}
+
+interface BarStack {
+  /** The segments from the top down, the order they are drawn in; hidden ones are 0 high. */
+  segments: PlacedSegment[];
+  /** The top of the bar. */
+  top: number;
+  /** The line between the voters below and the non-voters above. */
+  votersTop: number;
+}
+
+/** Stack a bar's shown categories on `base`, `scale` pixels per unit. */
+function stackSegments(values: SegmentValues, isShown: (kind: SegmentKind) => boolean, scale: number, base: number): BarStack {
+  const segments: PlacedSegment[] = [];
+  let top = base;
+  let votersTop = base;
+  for (const {kind, color} of STACK) {
+    const height = isShown(kind) ? values[kind] * scale : 0;
+    top -= height;
+    if (kind !== 'notVoted') votersTop = top;
+    segments.unshift({kind, color, y: top, height});
+  }
+  return {segments, top, votersTop};
+}
 
 /** A number with at most one decimal and no trailing zero: 2.5, 5, 0.2. */
 const compact = (value: number): string => String(Number(value.toFixed(1)));
@@ -105,67 +132,13 @@ function buildTurnoutBars(elections: ElectionYear[]): TurnoutBar[] {
 
 /** Normalise a bar once into the four category values for the active scale mode. */
 function getSegmentValues(bar: TurnoutBar, scaleMode: ScaleMode): SegmentValues {
-  if (scaleMode === 'percentage') {
-    const pct = (value: number) => (value / bar.electorate) * 100;
-    return {
-      valid: pct(bar.validVotes),
-      blanco: pct(bar.blancoVotes),
-      nonValid: pct(bar.nonValidVotes),
-      notVoted: pct(bar.notVoted),
-    };
-  }
-
+  const value = (count: number) => (scaleMode === 'percentage' ? (count / bar.electorate) * 100 : count);
   return {
-    valid: bar.validVotes,
-    blanco: bar.blancoVotes,
-    nonValid: bar.nonValidVotes,
-    notVoted: bar.notVoted,
+    valid: value(bar.validVotes),
+    blanco: value(bar.blancoVotes),
+    invalid: value(bar.nonValidVotes),
+    notVoted: value(bar.notVoted),
   };
-}
-
-interface BarSegmentProps {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  color: string;
-  restOpacity: number;
-  /** The bar's outline with rounded ends; the segments are square inside it. */
-  clipId: string;
-  hovered: boolean;
-  onHover: () => void;
-  /** The tooltip: the election's numbers and this segment's. */
-  title: string;
-}
-
-/** One stacked bar segment: the hover convention (opacity + pointer) is defined once. */
-function BarSegment({
-  x,
-  y,
-  width,
-  height,
-  color,
-  restOpacity,
-  clipId,
-  hovered,
-  onHover,
-  title,
-}: Readonly<BarSegmentProps>) {
-  return (
-    <rect
-      x={x}
-      y={y}
-      width={width}
-      height={height}
-      clipPath={`url(#${clipId})`}
-      fill={color}
-      fillOpacity={hovered ? 1 : restOpacity}
-      onMouseEnter={onHover}
-      style={{cursor: 'pointer', transition: 'fill-opacity 0.15s ease'}}
-    >
-      <title>{title}</title>
-    </rect>
-  );
 }
 
 /** The line of a segment's own numbers in its tooltip. */
@@ -193,24 +166,14 @@ function segmentTitle(bar: TurnoutBar, segment: SegmentKind, t: (key: Translatio
 }
 
 /** Render election turnout as an interactive stacked bar chart. */
-export default function TurnoutDiagram({elections, view: initialView, onViewChange}: Readonly<TurnoutDiagramProps>) {
+export default function TurnoutDiagram({elections, view, onViewChange}: Readonly<TurnoutDiagramProps>) {
   const {lang, t} = useI18n();
   const [hovered, setHovered] = useState<string | null>(null);
-  const [hoveredSegment, setHoveredSegment] = useState<HoveredSegment | null>(null);
-  const [view, setView] = useState<TurnoutView>(initialView ?? DEFAULT_TURNOUT_VIEW);
-  const changeView = (next: TurnoutView) => {
-    setView(next);
-    onViewChange?.(next);
-  };
   const scaleMode = view.scale;
   const isShown = (segment: SegmentKind) => !view.hidden.includes(segment);
-  const showValid = isShown('valid');
-  const showBlanco = isShown('blanco');
-  const showInvalid = isShown('invalid');
-  const showNotVoted = isShown('notVoted');
-  const setScaleMode = (scale: ScaleMode) => changeView({...view, scale});
+  const setScaleMode = (scale: ScaleMode) => onViewChange({...view, scale});
   const toggleSegment = (segment: SegmentKind) =>
-    changeView({
+    onViewChange({
       ...view,
       hidden: isShown(segment) ? [...view.hidden, segment] : view.hidden.filter((hidden) => hidden !== segment),
     });
@@ -233,14 +196,7 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
 
   const maxValue = Math.max(
     0,
-    ...modeValues.map((values) => {
-      let total = 0;
-      if (showValid) total += values.valid;
-      if (showBlanco) total += values.blanco;
-      if (showInvalid) total += values.nonValid;
-      if (showNotVoted) total += values.notVoted;
-      return total;
-    })
+    ...modeValues.map((values) => STACK.reduce((total, {kind}) => total + (isShown(kind) ? values[kind] : 0), 0))
   );
 
   // Round ticks; the last one is the top of the axis.
@@ -248,38 +204,23 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
   const axisMax = ticks.at(-1) ?? 0;
   const scale = axisMax > 0 ? barHeight / axisMax : 0;
 
-  const isSegmentHovered = (year: string, segment: SegmentKind) =>
-    hoveredSegment?.year === year && hoveredSegment.segment === segment;
-
-  const legendItems: { key: SegmentKind; label: string; color: string; active: boolean }[] = [
-    {key: 'valid', label: t('validVotes'), color: EMERALD, active: showValid},
-    {key: 'blanco', label: t('blanco'), color: EMBER, active: showBlanco},
-    {key: 'invalid', label: t('invalid'), color: RED, active: showInvalid},
-    {key: 'notVoted', label: t('didNotVote'), color: SLATE, active: showNotVoted},
-  ];
+  const legendLabels: Record<SegmentKind, string> = {
+    valid: t('validVotes'),
+    blanco: t('blanco'),
+    invalid: t('invalid'),
+    notVoted: t('didNotVote'),
+  };
+  const legendItems = STACK.map(({kind, color}) => ({key: kind, label: legendLabels[kind], color, active: isShown(kind)}));
 
   return (
     <div className="relative">
-      {/* Scale mode toggle */}
-      <div className="flex items-center gap-3 mb-4">
-        <span className="text-sm font-medium text-app-muted">{t('scale')}</span>
-        <button
-          type="button"
-          onClick={() => setScaleMode('absolute')}
-          aria-pressed={scaleMode === 'absolute'}
-          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(scaleMode === 'absolute')}`}
-        >
-          {t('absolute')}
-        </button>
-        <button
-          type="button"
-          onClick={() => setScaleMode('percentage')}
-          aria-pressed={scaleMode === 'percentage'}
-          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(scaleMode === 'percentage')}`}
-        >
-          {t('percentage')}
-        </button>
-      </div>
+      <SegmentedControl
+        label={t('scale')}
+        options={[{value: 'absolute', label: t('absolute')}, {value: 'percentage', label: t('percentage')}]}
+        value={scaleMode}
+        onChange={setScaleMode}
+        className="gap-3 mb-4"
+      />
 
       {/* Legend with toggles */}
       <div className="flex flex-col gap-3 mb-4">
@@ -362,24 +303,16 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
             const yBase = CHART_TOP + barHeight;
             const values = modeValues[i];
             if (!values) return null;
-            const stripeId = buildStripeId(bar.year);
-            const clipId = buildClipId('turnout', bar.year);
+            const stripeId = svgId('stripes', bar.year);
+            const clipId = svgId('clip', 'turnout', bar.year);
 
-            const validH = showValid ? values.valid * scale : 0;
-            const blancoH = showBlanco ? values.blanco * scale : 0;
-            const nonValidH = showInvalid ? values.nonValid * scale : 0;
-            const notVotedH = showNotVoted ? values.notVoted * scale : 0;
-
-            const validY = yBase - validH;
-            const blancoY = validY - blancoH;
-            const nonValidY = blancoY - nonValidH;
-            const notVotedY = nonValidY - notVotedH;
-
-            const totalH = validH + blancoH + nonValidH + notVotedH;
+            const {segments, top, votersTop} = stackSegments(values, isShown, scale, yBase);
+            const totalH = yBase - top;
+            const notVotedH = votersTop - top;
             // The line between voters and non-voters, where turnout is read off the bar.
-            const showBoundary = notVotedH > 0 && validH + blancoH + nonValidH > 0;
+            const showBoundary = notVotedH > 0 && yBase - votersTop > 0;
             const labelInside = showBoundary && notVotedH >= INSIDE_LABEL_MIN_HEIGHT;
-            const labelBottom = labelInside ? nonValidY : yBase - totalH;
+            const labelBottom = labelInside ? votersTop : top;
 
             const isHovered = hovered === bar.year;
             const opacity = hovered && !isHovered ? 0.4 : 1;
@@ -388,67 +321,32 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
               <g
                 key={bar.year}
                 onMouseEnter={() => setHovered(bar.year)}
-                onMouseLeave={() => {
-                  setHovered(null);
-                  setHoveredSegment(null);
-                }}
+                onMouseLeave={() => setHovered(null)}
                 style={{transition: 'opacity 0.2s ease', opacity}}
               >
                 {/* The whole stack is rounded at its ends only, not between segments. */}
                 {totalH > 0 && (
                   <defs>
                     <clipPath id={clipId}>
-                      <rect x={x} y={yBase - totalH} width={barWidth} height={totalH} rx={2}/>
+                      <rect x={x} y={top} width={barWidth} height={totalH} rx={2}/>
                     </clipPath>
                   </defs>
                 )}
-                {/* Not voted */}
-                {showNotVoted && notVotedH > 0 && (
-                  <BarSegment
-                    x={x}
-                    y={notVotedY}
-                    width={barWidth}
-                    height={notVotedH}
-                    color={SLATE}
-                    restOpacity={1}
-                    clipId={clipId}
-                    hovered={isSegmentHovered(bar.year, 'notVoted')}
-                    onHover={() => setHoveredSegment({year: bar.year, segment: 'notVoted'})}
-                    title={segmentTitle(bar, 'notVoted', t, lang)}
-                  />
-                )}
-                {/* Non-valid */}
-                {showInvalid && nonValidH > 0 && (
-                  <BarSegment
-                    x={x}
-                    y={nonValidY}
-                    width={barWidth}
-                    height={nonValidH}
-                    color={RED}
-                    restOpacity={1}
-                    clipId={clipId}
-                    hovered={isSegmentHovered(bar.year, 'invalid')}
-                    onHover={() => setHoveredSegment({year: bar.year, segment: 'invalid'})}
-                    title={segmentTitle(bar, 'invalid', t, lang)}
-                  />
-                )}
-                {/* Blanco */}
-                {showBlanco && blancoH > 0 && (
-                  <>
-                    <BarSegment
+                {segments.filter((segment) => segment.height > 0).map((segment) => (
+                  <Fragment key={segment.kind}>
+                    <rect
                       x={x}
-                      y={blancoY}
+                      y={segment.y}
                       width={barWidth}
-                      height={blancoH}
-                      color={EMBER}
-                      restOpacity={1}
-                      clipId={clipId}
-                      hovered={isSegmentHovered(bar.year, 'blanco')}
-                      onHover={() => setHoveredSegment({year: bar.year, segment: 'blanco'})}
-                      title={segmentTitle(bar, 'blanco', t, lang)}
-                    />
-                    {/* Pattern overlay for combined data */}
-                    {bar.isCombined && (
+                      height={segment.height}
+                      clipPath={`url(#${clipId})`}
+                      fill={segment.color}
+                      style={{cursor: 'pointer'}}
+                    >
+                      <title>{segmentTitle(bar, segment.kind, t, lang)}</title>
+                    </rect>
+                    {/* Stripes where blank and invalid votes were counted together. */}
+                    {segment.kind === 'blanco' && bar.isCombined && (
                       <>
                         <defs>
                           {/* Stripes in the card colour: clearly visible on the amber in both themes. */}
@@ -458,40 +356,25 @@ export default function TurnoutDiagram({elections, view: initialView, onViewChan
                         </defs>
                         <rect
                           x={x}
-                          y={blancoY}
+                          y={segment.y}
                           width={barWidth}
-                          height={blancoH}
+                          height={segment.height}
                           fill={`url(#${stripeId})`}
                           clipPath={`url(#${clipId})`}
                           pointerEvents="none"
                         />
                       </>
                     )}
-                  </>
-                )}
-                {/* Valid votes */}
-                {showValid && validH > 0 && (
-                  <BarSegment
-                    x={x}
-                    y={validY}
-                    width={barWidth}
-                    height={validH}
-                    color={EMERALD}
-                    restOpacity={1}
-                    clipId={clipId}
-                    hovered={isSegmentHovered(bar.year, 'valid')}
-                    onHover={() => setHoveredSegment({year: bar.year, segment: 'valid'})}
-                    title={segmentTitle(bar, 'valid', t, lang)}
-                  />
-                )}
+                  </Fragment>
+                ))}
 
                 {/* The line between voters and non-voters: turnout is the share below it. */}
                 {showBoundary && (
                   <line
                     x1={x - 3}
                     x2={x + barWidth + 3}
-                    y1={nonValidY}
-                    y2={nonValidY}
+                    y1={votersTop}
+                    y2={votersTop}
                     stroke="var(--c-text-heading)"
                     strokeWidth={2}
                     pointerEvents="none"

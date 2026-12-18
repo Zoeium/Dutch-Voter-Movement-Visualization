@@ -4,7 +4,8 @@ import {describe, expect, it} from 'vitest';
 import {fireEvent, render, screen} from '@testing-library/react';
 import axe from 'axe-core';
 import App from '@/App';
-import {translations} from '@/theme';
+import {translations} from '@/i18n';
+import {VIEW_KEYS} from '@/views/registry';
 
 /** The violations axe finds on the page, one readable line each. */
 async function violations(): Promise<string[]> {
@@ -19,7 +20,7 @@ function openApp(search: string) {
   render(<App/>);
 }
 
-const TABS = ['home', 'alluvial', 'parliament', 'turnout', 'compare', 'coalition'];
+const TABS = ['home', ...VIEW_KEYS];
 
 describe('accessibility', () => {
   it.each(TABS.flatMap((tab) => [[tab, 'en'], [tab, 'nl']]))('the %s view in %s has no violations', async (tab, lang) => {

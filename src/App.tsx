@@ -1,73 +1,44 @@
-import {useDeferredValue, useMemo, useState, useEffect, useLayoutEffect, useCallback, useRef, type ReactNode} from 'react';
-import {Users, ArrowDownUp, CalendarRange, Sun, Moon, Languages, Share2, Download, Check, ChevronDown, ChevronUp, Shuffle, Landmark, BarChart3, ArrowLeftRight, Handshake} from 'lucide-react';
-import AlluvialDiagram, {type SortMode} from '@/components/AlluvialDiagram';
-import TurnoutDiagram from '@/components/TurnoutDiagram';
-import {DEFAULT_TURNOUT_VIEW, SEGMENT_KINDS, type ScaleMode, type TurnoutView} from '@/components/turnoutView';
-import ParliamentDiagram from '@/components/ParliamentDiagram';
-import ElectionCompare from '@/components/ElectionCompare';
-import CoalitionExplorer, {type CoalitionSelection} from '@/components/CoalitionExplorer';
+import {useMemo, useState, useEffect, useLayoutEffect, useCallback, useRef, type ReactNode} from 'react';
+import {Users, Sun, Moon, Languages, Share2, Download, Check, ChevronDown, ChevronUp} from 'lucide-react';
 import CountrySelect from '@/components/CountrySelect';
 import {Dropdown} from '@/components/Dropdown';
 import HomePage, {type HomeView} from '@/components/HomePage';
 import ProvisionalNotice from '@/components/ProvisionalNotice';
-import type {CoalitionData, ElectionYear, PartyInfo} from '@/types';
-import {
-  getDataUpdated,
-  isCountryLoaded,
-  isManifestLoaded,
-  loadCountries,
-  loadCountryData,
-  loadManifest,
-  loadParties,
-  loadElections,
-  loadAllElections,
-  loadDataSources,
-  loadCoalitions,
-  buildMultiElectionFlows,
-  buildComparison,
-  type CountryInfo,
-  type DataSourceEntry,
-} from '@/data/loader';
-import {EmptyState, RangeControl} from '@/components/shared';
-import {
-  defaultRange,
-  formatElectionLabel,
-  formatFullDate,
-  partyButtonClass,
-  readableTextColor,
-  sliceByIndexRange,
-  toggleButtonClass,
-} from '@/components/diagramUtils';
-import {
-  ThemeContext,
-  LanguageContext,
-  translations,
-  useI18n,
-  useTheme,
-  type Theme,
-  type Language,
-  type TranslationKey,
-} from '@/theme';
+import type {PartyInfo} from '@/types';
+import {dataStore, type CountryInfo, type DataSourceEntry, type DataStore} from '@/data/loader';
+import {formatElectionLabel, formatFullDate, toggleButtonClass} from '@/components/diagramUtils';
+import {useFlash} from '@/components/useFlash';
+import {ThemeContext, useTheme, type Theme} from '@/theme';
+import {LanguageContext, translations, useI18n, type Language, type TranslationKey} from '@/i18n';
 import {updateUrl, copyShareUrl, exportSvg, exportCsv, type UrlState} from '@/utils/export';
+import {
+  FALLBACK_VIEW,
+  VIEWS,
+  VIEW_KEYS,
+  availableViews,
+  exportsTable,
+  readViewSettings,
+  viewTable,
+  viewUrlState,
+} from '@/views/registry';
+import {pickOption, type CountryData, type ViewKey, type ViewProps, type ViewSettings} from '@/views/settings';
 
-type TabKey = 'home' | 'alluvial' | 'parliament' | 'turnout' | 'compare' | 'coalition';
+/** The front page, or one of the views of the country's data. */
+type TabKey = 'home' | ViewKey;
 
-interface AppData {
-  parties: PartyInfo[];
-  allElections: ElectionYear[];
-  allElectionsForTurnout: ElectionYear[];
+/** A country's data, with the sources it comes from. */
+interface AppData extends CountryData {
   dataSources: DataSourceEntry[];
-  coalitions: CoalitionData[];
 }
 
-function loadAppData(country: string): AppData {
+function loadAppData(store: DataStore, country: string): AppData {
   try {
     return {
-      parties: loadParties(country),
-      allElections: loadElections(country),
-      allElectionsForTurnout: loadAllElections(country),
-      dataSources: loadDataSources(country),
-      coalitions: loadCoalitions(country),
+      parties: store.loadParties(country),
+      flowElections: store.loadElections(country),
+      elections: store.loadAllElections(country),
+      dataSources: store.loadDataSources(country),
+      coalitions: store.loadCoalitions(country),
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -90,20 +61,6 @@ function localizeParties(parties: PartyInfo[], t: (key: TranslationKey) => strin
   });
 }
 
-function getAvailableParties(elections: ElectionYear[], parties: PartyInfo[]): PartyInfo[] {
-  const partySet = new Set<string>();
-
-  for (const election of elections) {
-    for (const movement of election.movements) {
-      partySet.add(movement.party);
-    }
-  }
-
-  return parties
-    .filter((party) => partySet.has(party.party))
-    .sort((a, b) => a.display_name.localeCompare(b.display_name));
-}
-
 const DEFAULT_COUNTRY = 'nl';
 
 /** The requested country when it has data, else the default country, else the first one. */
@@ -113,18 +70,11 @@ function pickCountry(countryIds: string[], requested: string): string {
   return countryIds[0] ?? '';
 }
 
-const TAB_KEYS: readonly TabKey[] = ['home', 'alluvial', 'parliament', 'turnout', 'compare', 'coalition'];
+const TAB_KEYS: readonly TabKey[] = ['home', ...VIEW_KEYS];
 const THEMES: readonly Theme[] = ['dark', 'light'];
 const LANGUAGES: readonly Language[] = ['en', 'nl'];
 // Each language named in itself, so a visitor finds their own.
 const LANGUAGE_OPTIONS = [{value: 'en', label: 'English'}, {value: 'nl', label: 'Nederlands'}];
-const SORT_MODES: readonly SortMode[] = ['votes', 'alphabetical'];
-const SCALE_MODES: readonly ScaleMode[] = ['absolute', 'percentage'];
-
-/** A URL value when it is one of `allowed`, else `fallback`. */
-function pickOption<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
-  return allowed.find((option) => option === value) ?? fallback;
-}
 
 /** Parse the state that survives a country switch from the URL. */
 function getInitialAppStateFromUrl(countries: CountryInfo[]) {
@@ -137,70 +87,6 @@ function getInitialAppStateFromUrl(countries: CountryInfo[]) {
   };
 }
 
-/**
- * Parse a country's initial diagram state from the URL. After a country switch the
- * URL still describes the previous country, so `readUrl` is false and defaults apply.
- */
-function getInitialStateFromUrl(
-  allElections: ElectionYear[],
-  comparisonElections: ElectionYear[],
-  cabinetCount: number,
-  readUrl: boolean
-) {
-  const params = new URLSearchParams(readUrl ? window.location.search : '');
-  const electionYears = allElections.map((e) => e.year);
-  const comparisonYears = comparisonElections.map((e) => e.year);
-
-  const party = params.get('party');
-
-  const readIndex = (key: string, fallback: number, max: number): number => {
-    if (!params.has(key)) return fallback;
-    const value = Number(params.get(key));
-    return Number.isInteger(value) ? Math.max(0, Math.min(max, value)) : fallback;
-  };
-  // A range from the URL, else the default range of every view: the last ten.
-  const readRange = (startKey: string, endKey: string, count: number) => {
-    const fallback = defaultRange(count);
-    const start = readIndex(startKey, fallback.start, fallback.end);
-    return {start, end: Math.max(start, readIndex(endKey, fallback.end, fallback.end))};
-  };
-  const flowRange = readRange('ys', 'ye', electionYears.length);
-  const turnoutRange = readRange('tys', 'tye', comparisonYears.length);
-
-  const hidden = (params.get('hide') ?? '').split(',');
-  const turnoutView: TurnoutView = {
-    scale: pickOption(params.get('scale'), SCALE_MODES, DEFAULT_TURNOUT_VIEW.scale),
-    hidden: SEGMENT_KINDS.filter((segment) => hidden.includes(segment)),
-  };
-  const coalitionYear = params.get('cy');
-  const coalitionSelection: CoalitionSelection | undefined = coalitionYear
-    ? {year: coalitionYear, parties: (params.get('cp') ?? '').split(',').filter(Boolean)}
-    : undefined;
-
-  const defaultCompareYearA = comparisonYears[Math.max(0, comparisonYears.length - 2)] ?? '';
-  const defaultCompareYearB = comparisonYears.at(-1) ?? '';
-  const requestedCompareYearA = params.get('cmpA');
-  const requestedCompareYearB = params.get('cmpB');
-
-  return {
-    party: party || null,
-    yearStart: flowRange.start,
-    yearEnd: flowRange.end,
-    turnoutYearStart: turnoutRange.start,
-    turnoutYearEnd: turnoutRange.end,
-    parliamentRange: readRange('ps', 'pe', cabinetCount),
-    turnoutView,
-    coalitionSelection,
-    sortMode: pickOption(params.get('sort'), SORT_MODES, 'votes'),
-    compareYearA: requestedCompareYearA && comparisonYears.includes(requestedCompareYearA)
-      ? requestedCompareYearA
-      : defaultCompareYearA,
-    compareYearB: requestedCompareYearB && comparisonYears.includes(requestedCompareYearB)
-      ? requestedCompareYearB
-      : defaultCompareYearB,
-  };
-}
-
 /** A loading note in the language from the URL, before the app's own state exists. */
 function LoadingNote({text}: Readonly<{ text: string }>) {
   return <p className="min-h-screen flex items-center justify-center bg-app-bg text-app-muted">{text}</p>;
@@ -208,15 +94,16 @@ function LoadingNote({text}: Readonly<{ text: string }>) {
 
 /**
  * The app once the list of countries is downloaded; until then a loading note. A failed
- * download is thrown during render, so the error boundary shows it.
+ * download is thrown during render, so the error boundary shows it. The data comes from
+ * `store`: the app's own, unless a test gives another.
  */
-export default function App() {
-  const [countries, setCountries] = useState<CountryInfo[] | null>(isManifestLoaded() ? loadCountries() : null);
+export default function App({store = dataStore}: Readonly<{ store?: DataStore }>) {
+  const [countries, setCountries] = useState<CountryInfo[] | null>(store.isManifestLoaded() ? store.loadCountries() : null);
   const [loadError, setLoadError] = useState<Error | null>(null);
   useEffect(() => {
     if (countries) return;
     let current = true;
-    loadManifest().then(
+    store.loadManifest().then(
       (loaded) => {
         if (current) setCountries(loaded);
       },
@@ -226,16 +113,16 @@ export default function App() {
     return () => {
       current = false;
     };
-  }, [countries]);
+  }, [countries, store]);
   if (loadError) throw loadError;
   if (!countries) {
     const lang = pickOption(new URLSearchParams(window.location.search).get('lang'), LANGUAGES, 'en');
     return <LoadingNote text={translations[lang].loadingData}/>;
   }
-  return <CountriesApp countries={countries}/>;
+  return <CountriesApp store={store} countries={countries}/>;
 }
 
-function CountriesApp({countries}: Readonly<{ countries: CountryInfo[] }>) {
+function CountriesApp({store, countries}: Readonly<{ store: DataStore; countries: CountryInfo[] }>) {
   const initialAppState = useMemo(() => getInitialAppStateFromUrl(countries), [countries]);
 
   const [country, setCountry] = useState<string>(initialAppState.country);
@@ -265,11 +152,11 @@ function CountriesApp({countries}: Readonly<{ countries: CountryInfo[] }>) {
 
   // A country's data is downloaded when it is first shown. Until it is in, the previous
   // country stays on screen (or, on the first visit, a short loading note).
-  const [shownCountry, setShownCountry] = useState<string | null>(isCountryLoaded(country) ? country : null);
+  const [shownCountry, setShownCountry] = useState<string | null>(store.isCountryLoaded(country) ? country : null);
   const [loadError, setLoadError] = useState<Error | null>(null);
   useEffect(() => {
     let current = true;
-    loadCountryData(country).then(
+    store.loadCountryData(country).then(
       () => {
         if (current) setShownCountry(country);
       },
@@ -279,7 +166,7 @@ function CountriesApp({countries}: Readonly<{ countries: CountryInfo[] }>) {
     return () => {
       current = false;
     };
-  }, [country]);
+  }, [country, store]);
   // Thrown during render, so the error boundary shows it like any other loading failure.
   if (loadError) throw loadError;
 
@@ -297,6 +184,7 @@ function CountriesApp({countries}: Readonly<{ countries: CountryInfo[] }>) {
           // Keyed by country: every country starts with its own fresh diagram state.
           <Dashboard
             key={shownCountry}
+            store={store}
             country={shownCountry}
             countries={countries}
             onCountryChange={changeCountry}
@@ -312,7 +200,6 @@ function CountriesApp({countries}: Readonly<{ countries: CountryInfo[] }>) {
 }
 
 const HEADER_BUTTON_CLASS = 'flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all bg-app-btn text-app-btn-text hover:bg-app-btn-hover';
-const CARD_CLASS = 'bg-app-card rounded-2xl p-3 sm:p-6 border border-app-border shadow-2xl';
 
 /** Title and introduction shown above every tab. */
 function TabHeading({title, description}: Readonly<{ title: string; description: string }>) {
@@ -322,6 +209,12 @@ function TabHeading({title, description}: Readonly<{ title: string; description:
       <p className="text-app-muted max-w-2xl">{description}</p>
     </div>
   );
+}
+
+/** The view `key` of the country's data. */
+function renderView<K extends ViewKey>(key: K, props: ViewProps<K>): ReactNode {
+  const {Component} = VIEWS[key];
+  return <Component {...props}/>;
 }
 
 /** Header button that briefly shows a check mark and `doneLabel` after it was used. */
@@ -341,47 +234,14 @@ function FeedbackButton({done, icon, label, doneLabel, onClick}: Readonly<{
   );
 }
 
-/** "All parties" plus one toggle per party with voter movement data. */
-function PartyFilter({parties, activeParty, onSelect}: Readonly<{
-  parties: PartyInfo[];
-  activeParty: string | null;
-  onSelect: (party: string | null) => void;
-}>) {
-  const {t} = useI18n();
-  return (
-    <div className="flex items-center gap-3 flex-wrap">
-      <span className="text-sm font-medium text-app-muted whitespace-nowrap">{t('partyFilter')}</span>
-      <button
-        type="button"
-        onClick={() => onSelect(null)}
-        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(activeParty === null)}`}
-      >
-        {t('allParties')}
-      </button>
-      {parties.map((p) => {
-        const isSelected = activeParty === p.party;
-        return (
-          <button
-            type="button"
-            key={p.party}
-            onClick={() => onSelect(isSelected ? null : p.party)}
-            className={partyButtonClass(isSelected, 'ring-offset-app-bg')}
-            style={isSelected ? {backgroundColor: p.color, color: readableTextColor(p.color), boxShadow: `0 0 0 2px ${p.color}`} : undefined}
-          >
-            <span className="w-3 h-3 rounded-full" style={{backgroundColor: p.color}}/>
-            {p.display_name}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Collapsible list of every data source of the selected country. */
-function SourcesFooter({dataSources}: Readonly<{ dataSources: DataSourceEntry[] }>) {
+function SourcesFooter({dataSources, dataUpdated}: Readonly<{
+  dataSources: DataSourceEntry[];
+  /** The day the data last changed (YYYY-MM-DD), when known. */
+  dataUpdated: string | null;
+}>) {
   const {lang, t} = useI18n();
   const [isOpen, setIsOpen] = useState(false);
-  const dataUpdated = getDataUpdated();
 
   const totalsLabel = (source: DataSourceEntry) => {
     const election = formatElectionLabel(source.year, lang);
@@ -439,6 +299,7 @@ function SourcesFooter({dataSources}: Readonly<{ dataSources: DataSourceEntry[] 
 }
 
 interface DashboardProps {
+  store: DataStore;
   country: string;
   countries: CountryInfo[];
   onCountryChange: (country: string) => void;
@@ -449,6 +310,7 @@ interface DashboardProps {
 }
 
 function Dashboard({
+  store,
   country,
   countries,
   onCountryChange,
@@ -459,106 +321,34 @@ function Dashboard({
 }: Readonly<DashboardProps>) {
   const {theme, toggleTheme} = useTheme();
   const {lang, t} = useI18n();
-  const {parties: dataParties, allElections, allElectionsForTurnout, dataSources, coalitions} = useMemo(
-    () => loadAppData(country),
-    [country]
-  );
-  const parties = useMemo(() => localizeParties(dataParties, t), [dataParties, t]);
-
-  const initialState = useMemo(
-    () => getInitialStateFromUrl(allElections, allElectionsForTurnout, coalitions.length, readUrl),
-    [allElections, allElectionsForTurnout, coalitions.length, readUrl]
+  const appData = useMemo(() => loadAppData(store, country), [store, country]);
+  const data = useMemo(
+    (): CountryData => ({...appData, parties: localizeParties(appData.parties, t)}),
+    [appData, t]
   );
 
-  // A country without any known voter movements has no flow diagram at all.
-  const hasMovements = allElections.length >= 2;
-  const activeTab: TabKey = requestedTab === 'alluvial' && !hasMovements ? 'turnout' : requestedTab;
+  // Each view's settings, kept here so they survive a tab switch and go into the URL. After
+  // a country switch the URL still describes the previous country, so `readUrl` is false
+  // and every view starts from its defaults.
+  const [settings, setSettings] = useState<ViewSettings>(
+    () => readViewSettings(new URLSearchParams(readUrl ? window.location.search : ''), data)
+  );
+  const changeSettings = useCallback(<K extends ViewKey>(key: K, value: ViewSettings[K]) => {
+    setSettings((current) => ({...current, [key]: value}));
+  }, []);
+
+  const views = availableViews(data);
+  const activeTab: TabKey = requestedTab === 'home' || views.includes(requestedTab) ? requestedTab : FALLBACK_VIEW;
   const setActiveTab = onTabChange;
   const setLang = onLangChange;
 
-  const electionYears = useMemo(() => allElections.map((e) => e.year), [allElections]);
-
-  const [selectedParty, setSelectedParty] = useState<string | null>(initialState.party);
-  const [sortMode, setSortMode] = useState<SortMode>(initialState.sortMode);
-  const [yearStart, setYearStart] = useState<number>(initialState.yearStart);
-  const [yearEnd, setYearEnd] = useState<number>(initialState.yearEnd);
-
-  // Compare tab state
-  const [compareYearA, setCompareYearA] = useState<string>(initialState.compareYearA);
-  const [compareYearB, setCompareYearB] = useState<string>(initialState.compareYearB);
-
-  const turnoutYears = useMemo(() => allElectionsForTurnout.map((e) => e.year), [allElectionsForTurnout]);
-  const [turnoutYearStart, setTurnoutYearStart] = useState<number>(initialState.turnoutYearStart);
-  const [turnoutYearEnd, setTurnoutYearEnd] = useState<number>(initialState.turnoutYearEnd);
-
-  // Each view's own settings, kept here so they survive a tab switch and go into the URL.
-  const [turnoutView, setTurnoutView] = useState<TurnoutView>(initialState.turnoutView);
-  const [parliamentRange, setParliamentRange] = useState(initialState.parliamentRange);
-  const [coalitionSelection, setCoalitionSelection] = useState<CoalitionSelection | undefined>(
-    initialState.coalitionSelection
-  );
-
-  const deferredYearStart = useDeferredValue(yearStart);
-  const deferredYearEnd = useDeferredValue(yearEnd);
-
-  const elections = useMemo(
-    () => sliceByIndexRange(allElections, deferredYearStart, deferredYearEnd),
-    [allElections, deferredYearStart, deferredYearEnd]
-  );
-
-  const electionLabels = elections.map((e) => formatElectionLabel(e.year, lang));
-
-  const availableParties = useMemo(() => getAvailableParties(elections, parties), [elections, parties]);
-
-  // A party from the URL, or one with no movements in the current range, has no filter
-  // button, so it must not silently filter the diagram. The selection is kept so it
-  // applies again once the range includes the party.
-  const activeParty = selectedParty && availableParties.some((p) => p.party === selectedParty)
-    ? selectedParty
-    : null;
-
-  const {nodes, links} = useMemo(() => {
-    return buildMultiElectionFlows(elections, parties, activeParty);
-  }, [elections, parties, activeParty]);
-
-  const deferredTurnoutYearStart = useDeferredValue(turnoutYearStart);
-  const deferredTurnoutYearEnd = useDeferredValue(turnoutYearEnd);
-
-  const turnoutElections = useMemo(
-    () => sliceByIndexRange(allElectionsForTurnout, deferredTurnoutYearStart, deferredTurnoutYearEnd),
-    [allElectionsForTurnout, deferredTurnoutYearStart, deferredTurnoutYearEnd]
-  );
-
-  const urlState = useMemo(() => {
-    const state: UrlState = {
-      country,
-      tab: activeTab,
-      theme,
-      lang,
-    };
-    if (activeTab === 'alluvial') {
-      state.ys = yearStart;
-      state.ye = yearEnd;
-      state.party = activeParty;
-      state.sort = sortMode;
-    } else if (activeTab === 'turnout') {
-      state.tys = turnoutYearStart;
-      state.tye = turnoutYearEnd;
-      state.scale = turnoutView.scale === DEFAULT_TURNOUT_VIEW.scale ? null : turnoutView.scale;
-      state.hide = turnoutView.hidden.join(',');
-    } else if (activeTab === 'parliament') {
-      state.ps = parliamentRange.start;
-      state.pe = parliamentRange.end;
-    } else if (activeTab === 'compare') {
-      state.cmpA = compareYearA;
-      state.cmpB = compareYearB;
-    } else if (activeTab === 'coalition' && coalitionSelection) {
-      state.cy = coalitionSelection.year;
-      state.cp = coalitionSelection.parties.join(',');
-    }
-    return state;
-  }, [country, activeTab, yearStart, yearEnd, activeParty, sortMode, turnoutYearStart, turnoutYearEnd, turnoutView,
-    parliamentRange, compareYearA, compareYearB, coalitionSelection, theme, lang]);
+  const urlState = useMemo((): UrlState => ({
+    country,
+    tab: activeTab,
+    theme,
+    lang,
+    ...(activeTab === 'home' ? {} : viewUrlState(activeTab, settings[activeTab], data)),
+  }), [country, activeTab, theme, lang, settings, data]);
 
   // Debounced: dragging a slider changes urlState on every step, and Safari/Firefox
   // throw once replaceState is called more than ~100-200 times in 10 seconds.
@@ -568,58 +358,35 @@ function Dashboard({
   }, [urlState]);
 
   // Share & export state
-  const [shareFeedback, setShareFeedback] = useState(false);
-  const [exportFeedback, setExportFeedback] = useState(false);
-  const chartContainerRef = useRef<HTMLDivElement>(null);
-  const isCompareTab = activeTab === 'compare';
+  const [shareFeedback, flashShareFeedback] = useFlash();
+  const [exportFeedback, flashExportFeedback] = useFlash();
+  const viewRef = useRef<HTMLDivElement>(null);
+  const exportsData = activeTab !== 'home' && exportsTable(activeTab);
 
   const handleShare = useCallback(async () => {
-    const success = await copyShareUrl(urlState);
-    if (success) {
-      setShareFeedback(true);
-      setTimeout(() => setShareFeedback(false), 2000);
+    if (await copyShareUrl(urlState)) flashShareFeedback();
+  }, [urlState, flashShareFeedback]);
+
+  // The view's chart as SVG, or its table as CSV with the headings in the interface language.
+  const handleExport = useCallback(() => {
+    if (activeTab === 'home') return;
+    if (exportsTable(activeTab)) {
+      const table = viewTable(activeTab, settings[activeTab], data, t, lang);
+      if (!table) return;
+      exportCsv(table.headers, table.rows, `voterflow-${activeTab}-${Date.now()}.csv`);
+    } else {
+      const svg = viewRef.current?.querySelector<SVGSVGElement>('svg[data-export-chart]');
+      if (!svg) return;
+      exportSvg(svg, `voterflow-${activeTab}-${Date.now()}.svg`);
     }
-  }, [urlState]);
-
-  const handleExportChart = useCallback(() => {
-    const svg = chartContainerRef.current?.querySelector<SVGSVGElement>('svg[data-export-chart]');
-    if (!svg) return;
-    const filename = `voterflow-${activeTab}-${Date.now()}.svg`;
-    exportSvg(svg, filename);
-    setExportFeedback(true);
-    setTimeout(() => setExportFeedback(false), 2000);
-  }, [activeTab]);
-
-  const handleExportData = useCallback(() => {
-    const headers = ['Party', `Votes ${compareYearA}`, `Votes ${compareYearB}`, 'Vote change', `Share ${compareYearA}`, `Share ${compareYearB}`, 'Share change pp', `Seats ${compareYearA}`, `Seats ${compareYearB}`, 'Seat change'];
-    const comparisonRows = buildComparison(allElectionsForTurnout, compareYearA, compareYearB, coalitions, parties).rows;
-    if (comparisonRows.length === 0) return;
-    const rows = comparisonRows.map((row) => [
-      row.label, row.votesA, row.votesB, row.voteChange,
-      row.shareA.toFixed(1), row.shareB.toFixed(1), row.shareChange.toFixed(1),
-      row.seatsA ?? '', row.seatsB ?? '', row.seatChange ?? '',
-    ]);
-    exportCsv(headers, rows, `voterflow-compare-${Date.now()}.csv`);
-    setExportFeedback(true);
-    setTimeout(() => setExportFeedback(false), 2000);
-  }, [allElectionsForTurnout, coalitions, parties, compareYearA, compareYearB]);
-
-  const tabs: {key: TabKey; label: string}[] = [
-    ...(hasMovements ? [{key: 'alluvial' as TabKey, label: t('tabAlluvial')}] : []),
-    {key: 'parliament', label: t('tabParliament')},
-    {key: 'turnout', label: t('tabTurnout')},
-    {key: 'compare', label: t('tabCompare')},
-    {key: 'coalition', label: t('tabCoalition')},
-  ];
+    flashExportFeedback();
+  }, [activeTab, settings, data, t, lang, flashExportFeedback]);
 
   // The front page offers the same views, in the same order, as cards.
-  const homeViews: HomeView[] = [
-    ...(hasMovements ? [{key: 'alluvial', title: t('tabAlluvial'), description: t('homeAlluvial'), icon: <Shuffle className="w-5 h-5"/>}] : []),
-    {key: 'parliament', title: t('tabParliament'), description: t('homeParliament'), icon: <Landmark className="w-5 h-5"/>},
-    {key: 'turnout', title: t('tabTurnout'), description: t('homeTurnout'), icon: <BarChart3 className="w-5 h-5"/>},
-    {key: 'compare', title: t('tabCompare'), description: t('homeCompare'), icon: <ArrowLeftRight className="w-5 h-5"/>},
-    {key: 'coalition', title: t('tabCoalition'), description: t('homeCoalition'), icon: <Handshake className="w-5 h-5"/>},
-  ];
+  const homeViews: HomeView[] = views.map((key) => {
+    const {label, summary, icon: Icon} = VIEWS[key];
+    return {key, title: t(label), description: t(summary), icon: <Icon className="w-5 h-5"/>};
+  });
   const currentCountry = countries.find((c) => c.id === country);
 
   return (
@@ -673,15 +440,15 @@ function Dashboard({
               doneLabel={t('shareCopied')}
               onClick={() => void handleShare()}
             />
-            {/* The compare tab exports its table as CSV; the chart tabs their chart as SVG.
-                The front page has nothing to export. */}
+            {/* A view exports its chart as SVG, or its table as CSV (compare). The front page
+                has nothing to export. */}
             {activeTab !== 'home' && (
               <FeedbackButton
                 done={exportFeedback}
                 icon={<Download className="w-4 h-4"/>}
-                label={isCompareTab ? t('exportData') : t('exportChart')}
+                label={exportsData ? t('exportData') : t('exportChart')}
                 doneLabel={t('exportDone')}
-                onClick={isCompareTab ? handleExportData : handleExportChart}
+                onClick={handleExport}
               />
             )}
 
@@ -702,167 +469,42 @@ function Dashboard({
       <main className="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Tabs */}
         <div className="mb-6 sm:mb-8 flex gap-2 flex-wrap">
-          {tabs.map((tab) => (
+          {views.map((key) => (
             <button
-              key={tab.key}
+              key={key}
               type="button"
-              onClick={() => setActiveTab(tab.key)}
-              className={`px-3 py-2 sm:px-6 sm:py-3 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(activeTab === tab.key)}`}
+              onClick={() => setActiveTab(key)}
+              className={`px-3 py-2 sm:px-6 sm:py-3 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(activeTab === key)}`}
             >
-              {tab.label}
+              {t(VIEWS[key].label)}
             </button>
           ))}
         </div>
 
-        <ProvisionalNotice elections={allElectionsForTurnout}/>
+        <ProvisionalNotice elections={data.elections}/>
 
-        {activeTab === 'home' && (
+        {activeTab === 'home' ? (
           <HomePage
             countryName={currentCountry?.name[lang] ?? country}
-            electionYears={turnoutYears}
-            governmentCount={coalitions.length}
+            electionYears={data.elections.map((election) => election.year)}
+            governmentCount={data.coalitions.length}
             views={homeViews}
             onOpen={(key) => setActiveTab(pickOption(key, TAB_KEYS, 'home'))}
           />
-        )}
-
-        {/* Alluvial Tab */}
-        {activeTab === 'alluvial' && (
-          <>
-            <TabHeading title={t('alluvialTitle')} description={t('alluvialDescription')}/>
-
-            <div className="mb-6 flex flex-col lg:flex-row gap-4 items-start lg:items-center">
-              <PartyFilter parties={availableParties} activeParty={activeParty} onSelect={setSelectedParty}/>
-            </div>
-
-            <div className="mb-6 flex items-center gap-4 flex-wrap">
-              <div className="flex items-center gap-3 flex-wrap w-full lg:w-auto">
-                <CalendarRange className="w-4 h-4 text-app-muted"/>
-                <RangeControl
-                  labels={electionYears.map((year) => formatElectionLabel(year, lang))}
-                  start={yearStart}
-                  end={yearEnd}
-                  onChange={(start, end) => {
-                    setYearStart(start);
-                    setYearEnd(end);
-                  }}
-                />
-              </div>
-
-              <div className="flex items-center gap-2 ml-auto">
-                <ArrowDownUp className="w-4 h-4 text-app-muted"/>
-                <span className="text-sm font-medium text-app-muted whitespace-nowrap">{t('sort')}</span>
-                <button type="button" onClick={() => setSortMode('votes')} aria-pressed={sortMode === 'votes'} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(sortMode === 'votes')}`}>{t('sortByVotes')}</button>
-                <button type="button" onClick={() => setSortMode('alphabetical')} aria-pressed={sortMode === 'alphabetical'} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${toggleButtonClass(sortMode === 'alphabetical')}`}>{t('sortAlphabetical')}</button>
-              </div>
-            </div>
-
-            <div ref={chartContainerRef} className={CARD_CLASS}>
-              {nodes.length === 0 ? (
-                <EmptyState message={t('noFlowData')}/>
-              ) : (
-                <AlluvialDiagram
-                  nodes={nodes}
-                  links={links}
-                  electionLabels={electionLabels}
-                  selectedParty={activeParty}
-                  sortMode={sortMode}
-                />
-              )}
-            </div>
-
-          </>
-        )}
-
-        {/* Turnout Tab */}
-        {activeTab === 'turnout' && (
-          <>
-            <TabHeading title={t('turnoutTitle')} description={t('turnoutDescription')}/>
-
-            <div className="mb-6 flex items-center gap-3 flex-wrap">
-              <CalendarRange className="w-4 h-4 text-app-muted"/>
-              <RangeControl
-                labels={turnoutYears.map((year) => formatElectionLabel(year, lang))}
-                start={turnoutYearStart}
-                end={turnoutYearEnd}
-                onChange={(start, end) => {
-                  setTurnoutYearStart(start);
-                  setTurnoutYearEnd(end);
-                }}
-              />
-            </div>
-
-            <div ref={chartContainerRef} className={CARD_CLASS}>
-              <TurnoutDiagram elections={turnoutElections} view={turnoutView} onViewChange={setTurnoutView}/>
-            </div>
-
-          </>
-        )}
-
-        {/* Parliament Tab */}
-        {activeTab === 'parliament' && (
-          <>
-            <TabHeading title={t('parliamentTitle')} description={t('parliamentDescription')}/>
-
-            <div className="mb-6 flex items-center gap-3 flex-wrap">
-              <CalendarRange className="w-4 h-4 text-app-muted"/>
-              <RangeControl
-                labels={coalitions.map((coalition) => `${coalition.name} (${coalition.inauguration.slice(0, 4)})`)}
-                start={parliamentRange.start}
-                end={parliamentRange.end}
-                onChange={(start, end) => setParliamentRange({start, end})}
-              />
-            </div>
-
-            <div ref={chartContainerRef} className={CARD_CLASS}>
-              <ParliamentDiagram
-                coalitions={coalitions}
-                parties={parties}
-                elections={allElectionsForTurnout}
-                range={parliamentRange}
-              />
-            </div>
-
-          </>
-        )}
-
-        {/* Compare Tab */}
-        {isCompareTab && (
-          <>
-            <TabHeading title={t('compareTitle')} description={t('compareDescription')}/>
-
-            <div className={CARD_CLASS}>
-              <ElectionCompare
-                elections={allElectionsForTurnout}
-                coalitions={coalitions}
-                parties={parties}
-                yearA={compareYearA}
-                yearB={compareYearB}
-                onYearAChange={setCompareYearA}
-                onYearBChange={setCompareYearB}
-              />
-            </div>
-          </>
-        )}
-
-        {/* Coalition Explorer Tab */}
-        {activeTab === 'coalition' && (
-          <>
-            <TabHeading title={t('coalitionExplTitle')} description={t('coalitionExplDescription')}/>
-
-            <div ref={chartContainerRef} className={CARD_CLASS}>
-              <CoalitionExplorer
-                coalitions={coalitions}
-                parties={parties}
-                selection={coalitionSelection}
-                onSelectionChange={setCoalitionSelection}
-              />
-            </div>
-          </>
+        ) : (
+          // The export button finds the view's chart in here.
+          <div ref={viewRef}>
+            <TabHeading title={t(VIEWS[activeTab].title)} description={t(VIEWS[activeTab].description)}/>
+            {renderView(activeTab, {
+              data,
+              settings: settings[activeTab],
+              onChange: (value) => changeSettings(activeTab, value),
+            })}
+          </div>
         )}
       </main>
 
-      <SourcesFooter dataSources={dataSources}/>
+      <SourcesFooter dataSources={appData.dataSources} dataUpdated={store.getDataUpdated()}/>
     </div>
   );
 }

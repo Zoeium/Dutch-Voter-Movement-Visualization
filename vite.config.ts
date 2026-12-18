@@ -1,11 +1,12 @@
 import { defineConfig } from 'vitest/config';
 import type { Plugin, ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readdirSync, readFileSync } from 'node:fs';
-import { readdir, stat } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import tailwindcss from '@tailwindcss/vite';
+import { readFileSync } from 'node:fs';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
-import { buildData, FLAGS_DIR, gitInfo, type BuiltData } from './scripts/build-data.mjs';
+import { buildData, FLAGS_DIR, gitInfo, listFiles, type BuiltData, type ParseCache } from './scripts/build-data.ts';
 
 const flagsDir = resolve(fileURLToPath(new URL(`./${FLAGS_DIR}`, import.meta.url)));
 
@@ -23,9 +24,7 @@ function devFileName(server: ViteDevServer, url: string | undefined, folder: str
 
 /** When each file under `dir` was last changed, by its path. */
 async function fileTimes(dir: string): Promise<Map<string, number>> {
-  const files = (await readdir(dir, {recursive: true, withFileTypes: true}))
-    .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name));
+  const files = await listFiles(dir);
   const times = await Promise.all(files.map((file) => stat(file).then((info) => info.mtimeMs, () => -1)));
   return new Map(files.map((file, index) => [file, times[index] ?? -1]));
 }
@@ -33,20 +32,38 @@ async function fileTimes(dir: string): Promise<Map<string, number>> {
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
 /**
- * The election data, compiled from resources/ (scripts/build-data.mjs): the dev server
+ * The election data, compiled from resources/ (scripts/build-data.ts): the dev server
  * serves it under data/ and reloads the page when a data file changes; a build writes it
  * to dist/data/, so the built site is complete. A broken data file, or a country without
  * a flag, fails the build.
  */
 function electionData(): Plugin {
   const resources = resolve(fileURLToPath(new URL('./resources', import.meta.url)));
-  // Reading every data file takes seconds (especially from a Windows drive under WSL), so
+  // Reading every data file takes a while (especially from a Windows drive under WSL), so
   // the dev server compiles once and then re-reads only the files that change.
-  const parsed = new Map<string, object>();
-  let compiled: BuiltData | null = null;
-  const compile = () => (compiled ??= buildData(resources, {...gitInfo(resources), flagsDir, cache: parsed}));
+  const parsed: ParseCache = new Map();
+  let compiled: Promise<BuiltData> | null = null;
+  const compile = (): Promise<BuiltData> => {
+    if (!compiled) {
+      const build = buildData(resources, {...gitInfo(resources), flagsDir, cache: parsed});
+      compiled = build;
+      // A failed compile is not kept: the next request compiles again.
+      build.catch(() => {
+        if (compiled === build) compiled = null;
+      });
+    }
+    return compiled;
+  };
+  let building = false;
   return {
     name: 'election-data',
+    configResolved(config) {
+      building = config.command === 'build';
+    },
+    buildStart() {
+      // A build compiles the data while it bundles the app; generateBundle waits for it.
+      if (building) void compile();
+    },
     configureServer(server) {
       // WSL reports no changes to files on a Windows drive, so the data folder is checked
       // for changes in the background instead of watched; requests never wait for it.
@@ -58,6 +75,13 @@ function electionData(): Plugin {
       });
       const poll = async (previous: Map<string, number> | null) => {
         if (stopped) return;
+        // With no page open, nothing needs reloading, so after the first check the files are
+        // left alone. The next check once a page is open compares with the files as they
+        // were, so a change made meanwhile still reloads the page.
+        if (previous && server.ws.clients.size === 0) {
+          setTimeout(() => void poll(previous), 1000).unref();
+          return;
+        }
         const started = Date.now();
         const current = await fileTimes(resources).catch(() => previous);
         if (current) {
@@ -83,22 +107,24 @@ function electionData(): Plugin {
           next();
           return;
         }
-        try {
-          // Compiled again after a data file changes, so an edit shows on the next reload.
-          const files: Partial<Record<string, string>> = compile().files;
-          const body = files[name];
-          response.statusCode = body === undefined ? 404 : 200;
-          response.setHeader('Content-Type', 'application/json');
-          response.setHeader('Cache-Control', 'no-cache');
-          response.end(body ?? '');
-        } catch (error) {
-          response.statusCode = 500;
-          response.end(error instanceof Error ? error.message : String(error));
-        }
+        // Compiled again after a data file changes, so an edit shows on the next reload.
+        compile().then(
+          ({files}: {files: Partial<Record<string, string>>}) => {
+            const body = files[name];
+            response.statusCode = body === undefined ? 404 : 200;
+            response.setHeader('Content-Type', 'application/json');
+            response.setHeader('Cache-Control', 'no-cache');
+            response.end(body ?? '');
+          },
+          (error: unknown) => {
+            response.statusCode = 500;
+            response.end(error instanceof Error ? error.message : String(error));
+          }
+        );
       });
     },
-    generateBundle() {
-      for (const [name, source] of Object.entries(compile().files)) {
+    async generateBundle() {
+      for (const [name, source] of Object.entries((await compile()).files)) {
         this.emitFile({type: 'asset', fileName: `data/${name}`, source});
       }
     },
@@ -120,19 +146,24 @@ function flags(): Plugin {
           next();
           return;
         }
-        try {
-          const svg = readFileSync(resolve(flagsDir, `${code}.svg`));
-          response.setHeader('Content-Type', 'image/svg+xml');
-          response.end(svg);
-        } catch {
-          response.statusCode = 404;
-          response.end();
-        }
+        readFile(resolve(flagsDir, `${code}.svg`)).then(
+          (svg) => {
+            response.setHeader('Content-Type', 'image/svg+xml');
+            response.end(svg);
+          },
+          () => {
+            response.statusCode = 404;
+            response.end();
+          }
+        );
       });
     },
-    generateBundle() {
-      for (const file of readdirSync(flagsDir).filter((name) => name.endsWith('.svg'))) {
-        this.emitFile({type: 'asset', fileName: `flags/${file}`, source: readFileSync(resolve(flagsDir, file))});
+    async generateBundle() {
+      // Read in parallel: one by one, the 271 flags take seconds from a Windows drive under WSL.
+      const files = (await readdir(flagsDir)).filter((name) => name.endsWith('.svg'));
+      const svgs = await Promise.all(files.map(async (file) => ({file, source: await readFile(resolve(flagsDir, file))})));
+      for (const {file, source} of svgs) {
+        this.emitFile({type: 'asset', fileName: `flags/${file}`, source});
       }
     },
   };
@@ -143,7 +174,7 @@ export default defineConfig({
   // Relative asset URLs, so the build works from any folder - including the
   // /<repository>/ subfolder GitHub Pages serves it from.
   base: './',
-  plugins: [react(), electionData(), flags()],
+  plugins: [react(), tailwindcss(), electionData(), flags()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
@@ -151,9 +182,6 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
-  },
-  optimizeDeps: {
-    exclude: ['lucide-react'],
   },
   build: {
     rolldownOptions: {
@@ -168,6 +196,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Compiles the election data once for the whole run; tests/preload.ts serves it.
+    globalSetup: ['tests/global-setup.ts'],
     coverage: {
       provider: 'v8',
       // Every source file counts, also those no test imports, so untested code shows up.
@@ -187,6 +217,7 @@ export default defineConfig({
         lines: 80,
         'src/data/**/*.ts': {statements: 90, branches: 80, functions: 95, lines: 90},
         'src/components/*.ts': {statements: 90, branches: 80, functions: 95, lines: 90},
+        'src/views/*.ts': {statements: 90, branches: 80, functions: 95, lines: 90},
       },
     },
     projects: [

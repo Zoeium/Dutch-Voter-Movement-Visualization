@@ -1,9 +1,10 @@
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
 import type {CoalitionData, ElectionYear, PartyInfo, VoteTotals, VoterMovement} from '@/types';
 import {requestUrl, serveData} from '../../preload';
 import {
   buildComparison,
   buildMultiElectionFlows,
+  createDataStore,
   getCoalitionForElection,
   getElectionSeats,
   getPartyColor,
@@ -12,6 +13,7 @@ import {
   isCountryLoaded,
   loadCountries,
   loadCountryData,
+  loadParties,
   normalizeDataSource,
   resolvePartyName,
 } from '@/data/loader';
@@ -236,11 +238,7 @@ describe('loadCountryData', () => {
 });
 
 describe('downloading the data', () => {
-  // Each test starts from a loader that has downloaded nothing, as on a first visit.
-  const freshLoader = async () => {
-    vi.resetModules();
-    return import('@/data/loader');
-  };
+  // Each test starts from a new store, which has downloaded nothing, as on a first visit.
   /** Serve the real data, except for files whose name matches `failing`. */
   const failFor = (failing: RegExp, status = 500) => (input: RequestInfo | URL) =>
     failing.test(requestUrl(input))
@@ -257,7 +255,7 @@ describe('downloading the data', () => {
       requests.push({url: requestUrl(input), cache: init?.cache});
       return serveData(input);
     };
-    const loader = await freshLoader();
+    const loader = createDataStore();
     expect(loader.isManifestLoaded()).toBe(false);
     expect(loader.loadCountries()).toEqual([]);
 
@@ -269,7 +267,7 @@ describe('downloading the data', () => {
   });
 
   it('tells the day the data last changed, once the list of countries is downloaded', async () => {
-    const loader = await freshLoader();
+    const loader = createDataStore();
     expect(loader.getDataUpdated()).toBeNull();
     await loader.loadManifest();
     expect(loader.getDataUpdated()).toBe('2026-12-03');
@@ -278,13 +276,13 @@ describe('downloading the data', () => {
   it('knows no date for data compiled without one', async () => {
     const real = JSON.parse(await (await serveData('/data/manifest.json')).text()) as object;
     globalThis.fetch = () => Promise.resolve(Response.json({...real, updated: null}));
-    const loader = await freshLoader();
+    const loader = createDataStore();
     await loader.loadManifest();
     expect(loader.getDataUpdated()).toBeNull();
   });
 
   it('downloads the list of countries first when a country is asked for', async () => {
-    const loader = await freshLoader();
+    const loader = createDataStore();
     await loader.loadCountryData('se');
     expect(loader.isManifestLoaded()).toBe(true);
     expect(loader.loadParties('se').length).toBeGreaterThan(0);
@@ -292,14 +290,14 @@ describe('downloading the data', () => {
 
   it('refuses data of another layout than the app reads', async () => {
     globalThis.fetch = () => Promise.resolve(Response.json({schema: 999, updated: null, commit: null, countries: []}));
-    const loader = await freshLoader();
+    const loader = createDataStore();
     await expect(loader.loadManifest()).rejects.toThrow(/layout 999.*Reload the page/);
     expect(loader.isManifestLoaded()).toBe(false);
   });
 
   it('tries the list of countries again after a failed download', async () => {
     globalThis.fetch = failFor(/manifest/, 404);
-    const loader = await freshLoader();
+    const loader = createDataStore();
     await expect(loader.loadManifest()).rejects.toThrow('Could not download the election data (manifest.json: 404)');
     globalThis.fetch = serveData;
     expect((await loader.loadManifest()).length).toBeGreaterThan(0);
@@ -307,7 +305,7 @@ describe('downloading the data', () => {
 
   it('tries a country again after a failed download', async () => {
     globalThis.fetch = failFor(/\/nl\./);
-    const loader = await freshLoader();
+    const loader = createDataStore();
     await expect(loader.loadCountryData('nl')).rejects.toThrow(/nl\.[0-9a-f]{10}\.json: 500/);
     expect(loader.isCountryLoaded('nl')).toBe(false);
     globalThis.fetch = serveData;
@@ -316,8 +314,17 @@ describe('downloading the data', () => {
     expect(loader.loadAllElections('nl').length).toBeGreaterThan(10);
   });
 
+  it('keeps what it downloads to itself', async () => {
+    const loader = createDataStore();
+    expect(isCountryLoaded('nl')).toBe(true);
+    expect(loader.isCountryLoaded('nl')).toBe(false);
+    expect(loader.loadParties('nl')).toEqual([]);
+    await loader.loadCountryData('nl');
+    expect(loader.loadParties('nl')).toEqual(loadParties('nl'));
+  });
+
   it('has nothing to download for a country without data', async () => {
-    const loader = await freshLoader();
+    const loader = createDataStore();
     await loader.loadCountryData('xx');
     expect(loader.isCountryLoaded('xx')).toBe(true);
     expect(loader.loadParties('xx')).toEqual([]);

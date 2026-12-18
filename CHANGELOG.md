@@ -18,6 +18,7 @@ are not listed here.
 - Election results and governments for Belgium (1946–2024, Spaak II to De Wever), Denmark (1945–2026, Kristensen to
   Frederiksen III) and Norway (1945–2025, Gerhardsen II to Støre).
 - Voter movements for Belgium from 2019 to 2024 (Flanders and Wallonia).
+- Voter movements for Sweden from 2022 to 2026, from SVT's exit poll.
 - Provisional results of the Spanish general election of 29 November 2026, with Sánchez III as an acting government
   until a new one is formed.
 - Provisional results: an election's vote totals can be marked as an early count (`status: provisional`, with when
@@ -46,7 +47,18 @@ are not listed here.
   election labels above the columns are larger.
 - Coalition explorer: seats of parties that are not chosen show a pale tint of the party colour, and the middle of
   the chamber shows the chosen seats out of the whole parliament.
-- Toggle buttons tell screen readers whether they are on.
+- Toggle buttons, the party buttons of the voter movements and the coalition explorer included, tell screen readers
+  whether they are on, and screen readers name the sort and scale choices.
+- The comparison downloaded as CSV has its headings in the interface language, and spreadsheet programs such as
+  Excel show accented names in it correctly.
+- Pointing at a party or flow in the voter movements and parliament charts highlights it faster: only the
+  highlighting changes, not the whole chart.
+
+### Fixed
+
+- Parliament: a party in the first cabinet shown leaves its whole block to its own flow again. Another party that
+  split off from it before that cabinet used to leave part of the block empty.
+- Share and export: a second click within two seconds no longer hides the confirmation early.
 
 ## [1.2.0] - 2026-11-20
 

@@ -1,9 +1,9 @@
-import {describe, expect, it} from 'vitest';
+import {beforeAll, describe, expect, it} from 'vitest';
 import {fireEvent, screen} from '@testing-library/react';
 import ParliamentDiagram from '@/components/ParliamentDiagram';
 import {loadAllElections, loadCoalitions, loadParties} from '@/data/loader';
 import type {CoalitionData} from '@/types';
-import {en, renderWithLanguage} from './render';
+import {addAppStylesheet, en, fillOpacity, opacity, renderWithLanguage} from './render';
 
 const countryData = (country: string) => ({
   coalitions: loadCoalitions(country),
@@ -31,6 +31,8 @@ const headers = (container: HTMLElement) =>
   [...container.querySelectorAll('text.font-bold')].map((text) => text.querySelector('title')?.textContent ?? text.textContent);
 
 describe('ParliamentDiagram', () => {
+  beforeAll(addAppStylesheet);
+
   it('shows a note without cabinets', () => {
     renderParliament({...nl, coalitions: []});
     expect(screen.getByText(en('noCoalitionData'))).toBeTruthy();
@@ -97,14 +99,25 @@ describe('ParliamentDiagram', () => {
   it('highlights a hovered party and its merge lineage', () => {
     const {container} = renderParliament(nl, 'en', everything(nl));
     const cda = blocks(container).find((group) => group.textContent.startsWith('CDA')) as Element;
+    const ribbons = [...container.querySelectorAll('path')];
+    const ribbonTitle = (path: Element) => path.querySelector('title')?.textContent ?? '';
+    const merger = ribbons.find((path) => ribbonTitle(path) === 'KVP merged into CDA') as Element;
+    const vvdFlows = ribbons.filter((path) => ribbonTitle(path).startsWith('VVD: '));
+    expect(vvdFlows.length).toBeGreaterThan(0);
+    expect(fillOpacity(merger)).toBe('0.5');
+
     fireEvent.mouseEnter(cda);
-    const faded = blocks(container).filter((group) => blockRect(group).getAttribute('opacity') === '0.3');
+    const faded = blocks(container).filter((group) => opacity(blockRect(group)) === '0.3');
     expect(faded.length).toBeGreaterThan(0);
-    // KVP merged into the CDA, so it stays highlighted.
+    // KVP merged into the CDA, so it stays highlighted, and so does the merger.
     const kvp = blocks(container).find((group) => group.textContent.startsWith('KVP')) as Element;
-    expect(blockRect(kvp).getAttribute('opacity')).toBe('1');
+    expect(opacity(blockRect(kvp))).toBe('1');
+    expect(fillOpacity(merger)).toBe('0.5');
+    expect(new Set(vvdFlows.map(fillOpacity))).toEqual(new Set(['0.08']));
+
     fireEvent.mouseLeave(cda);
-    expect(blocks(container).every((group) => blockRect(group).getAttribute('opacity') === '1')).toBe(true);
+    expect(blocks(container).every((group) => opacity(blockRect(group)) === '1')).toBe(true);
+    expect(new Set(vvdFlows.map(fillOpacity))).toEqual(new Set(['0.4']));
   });
 
   it('labels blocks to fit: one line, two lines or shortened', () => {
@@ -121,7 +134,7 @@ describe('ParliamentDiagram', () => {
     expect(titles.some((title) => title.endsWith('with a very long cabinet name'))).toBe(true);
   });
 
-  it('draws a split within the first column when the parent is there too', () => {
+  it('draws the lineage when a party of the first cabinet split off another one before it', () => {
     const de = countryData('de');
     const {container} = renderParliament(de, 'en', everything(de));
     expect(container.querySelectorAll('path').length).toBeGreaterThan(10);

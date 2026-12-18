@@ -44,13 +44,13 @@ export default [
     },
   },
   {
-    // Release tooling runs in Node, not the browser.
-    files: ['scripts/**/*.mjs'],
+    // The data and release scripts run in Node, not the browser.
+    files: ['scripts/**/*.ts'],
     languageOptions: {
       globals: globals.node,
     },
     rules: {
-      // The release script runs `git` from PATH on purpose, on the releaser's own machine.
+      // The scripts run `git` from PATH on purpose, on the releaser's machine or in CI.
       'sonarjs/no-os-command-from-path': 'off',
     },
   },

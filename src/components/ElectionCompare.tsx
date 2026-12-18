@@ -1,8 +1,8 @@
 import {useMemo, useState} from 'react';
 import {ArrowUp, ArrowDown, ArrowDownUp, Minus} from 'lucide-react';
 import type {CoalitionData, ElectionYear, PartyInfo} from '@/types';
-import {buildComparison} from '@/data/loader';
-import {EmptyState} from '@/components/shared';
+import {buildComparison, type ComparisonRow} from '@/data/loader';
+import {EmptyState, Panel} from '@/components/shared';
 import {Dropdown} from '@/components/Dropdown';
 import {
   formatElectionLabel,
@@ -11,7 +11,8 @@ import {
   formatSignedNumber,
   formatSignedPP,
 } from '@/components/diagramUtils';
-import {useI18n} from '@/theme';
+import {useI18n} from '@/i18n';
+import {comparisonColumns, type ComparisonColumnKey} from '@/components/comparisonColumns';
 
 interface ElectionCompareProps {
   elections: ElectionYear[];
@@ -23,7 +24,7 @@ interface ElectionCompareProps {
   onYearBChange: (year: string) => void;
 }
 
-type SortKey = 'label' | 'votesA' | 'votesB' | 'voteChange' | 'shareA' | 'shareB' | 'shareChange' | 'seatsA' | 'seatsB' | 'seatChange';
+type SortKey = ComparisonColumnKey;
 
 function ChangeIcon({value}: Readonly<{ value: number }>) {
   if (value > 0) return <ArrowUp className="w-3.5 h-3.5 text-app-good"/>;
@@ -38,10 +39,49 @@ function changeClass(value: number): string {
   return 'text-app-subtle';
 }
 
+/** A change with its arrow, coloured as a gain or a loss; a dash when there is none to show. */
+function ChangeCell({value, format}: Readonly<{ value: number | null; format: (value: number) => string }>) {
+  return (
+    <td className="text-right py-2 px-3">
+      {value === null ? (
+        <span className="text-app-subtle">—</span>
+      ) : (
+        <span className="inline-flex items-center gap-1 font-medium">
+          <ChangeIcon value={value}/>
+          <span className={changeClass(value)}>{format(value)}</span>
+        </span>
+      )}
+    </td>
+  );
+}
+
+/** The parties whose vote share changed most one way, with the change. */
+function MoverList({title, rows}: Readonly<{ title: string; rows: ComparisonRow[] }>) {
+  if (rows.length === 0) return null;
+  return (
+    <Panel>
+      <h3 className="text-sm font-semibold text-app-heading mb-3">{title}</h3>
+      <div className="space-y-2">
+        {rows.map((r) => (
+          <div key={r.partyId} className="flex items-center justify-between text-sm">
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-full" style={{backgroundColor: r.color}}/>
+              <span className="text-app-text">{r.label}</span>
+            </div>
+            <span className={`font-semibold ${changeClass(r.shareChange)}`}>{formatSignedPP(r.shareChange)}</span>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
 type SortDirection = 'asc' | 'desc';
 
 // The party column stays in view while the table scrolls sideways on narrow screens.
 const STICKY_COLUMN = 'sticky left-0 z-10 bg-app-card';
+// The party column is left-aligned, the numbers right-aligned.
+const PARTY_HEADER = `text-left ${STICKY_COLUMN}`;
 
 function ariaSort(isSorted: boolean, direction: SortDirection): 'ascending' | 'descending' | 'none' {
   if (!isSorted) return 'none';
@@ -103,18 +143,7 @@ export default function ElectionCompare({elections, coalitions, parties, yearA, 
   };
 
   const electionOptions = years.map((year) => ({value: year, label: formatElectionLabel(year, lang)}));
-  const headers: {key: SortKey; label: string; align: 'left' | 'right'}[] = [
-    {key: 'label', label: t('compareParty'), align: 'left'},
-    {key: 'votesA', label: `${t('compareVotes')} (${formatElectionLabel(yearA, lang)})`, align: 'right'},
-    {key: 'votesB', label: `${t('compareVotes')} (${formatElectionLabel(yearB, lang)})`, align: 'right'},
-    {key: 'voteChange', label: t('compareVoteChange'), align: 'right'},
-    {key: 'shareA', label: `${t('compareVoteShare')} (${formatElectionLabel(yearA, lang)})`, align: 'right'},
-    {key: 'shareB', label: `${t('compareVoteShare')} (${formatElectionLabel(yearB, lang)})`, align: 'right'},
-    {key: 'shareChange', label: t('compareShareChange'), align: 'right'},
-    {key: 'seatsA', label: `${t('compareSeats')} (${formatElectionLabel(yearA, lang)})`, align: 'right'},
-    {key: 'seatsB', label: `${t('compareSeats')} (${formatElectionLabel(yearB, lang)})`, align: 'right'},
-    {key: 'seatChange', label: t('compareSeatChange'), align: 'right'},
-  ];
+  const headers = comparisonColumns(yearA, yearB, t, lang);
 
   return (
     <div className="space-y-6">
@@ -130,38 +159,8 @@ export default function ElectionCompare({elections, coalitions, parties, yearA, 
         <>
           {/* Summary cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {biggestGainers.length > 0 && (
-              <div className="bg-app-card rounded-xl p-4 border border-app-border">
-                <h3 className="text-sm font-semibold text-app-heading mb-3">{t('compareGainers')}</h3>
-                <div className="space-y-2">
-                  {biggestGainers.map((r) => (
-                    <div key={`g-${r.partyId}`} className="flex items-center justify-between text-sm">
-                      <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full" style={{backgroundColor: r.color}}/>
-                        <span className="text-app-text">{r.label}</span>
-                      </div>
-                      <span className="font-semibold text-app-good">{formatSignedPP(r.shareChange)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            {biggestLosers.length > 0 && (
-              <div className="bg-app-card rounded-xl p-4 border border-app-border">
-                <h3 className="text-sm font-semibold text-app-heading mb-3">{t('compareLosers')}</h3>
-                <div className="space-y-2">
-                  {biggestLosers.map((r) => (
-                    <div key={`l-${r.partyId}`} className="flex items-center justify-between text-sm">
-                      <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full" style={{backgroundColor: r.color}}/>
-                        <span className="text-app-text">{r.label}</span>
-                      </div>
-                      <span className="font-semibold text-app-bad">{formatSignedPP(r.shareChange)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            <MoverList title={t('compareGainers')} rows={biggestGainers}/>
+            <MoverList title={t('compareLosers')} rows={biggestLosers}/>
           </div>
 
           {/* Comparison table */}
@@ -169,16 +168,16 @@ export default function ElectionCompare({elections, coalitions, parties, yearA, 
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-app-border">
-                  {headers.map(({key, label, align}) => (
+                  {headers.map(({key, label}) => (
                     <th
                       key={key}
-                      className={`py-3 px-3 font-semibold text-app-heading ${align === 'left' ? 'text-left' : 'text-right'} ${key === 'label' ? STICKY_COLUMN : ''}`}
+                      className={`py-3 px-3 font-semibold text-app-heading ${key === 'label' ? PARTY_HEADER : 'text-right'}`}
                       aria-sort={ariaSort(sortKey === key, sortDirection)}
                     >
                       <button
                         type="button"
                         onClick={() => requestSort(key)}
-                        className={`inline-flex items-center gap-1 ${align === 'right' ? 'justify-end' : ''}`}
+                        className={`inline-flex items-center gap-1 ${key === 'label' ? '' : 'justify-end'}`}
                       >
                         {label}
                         <SortIcon isSorted={sortKey === key} direction={sortDirection}/>
@@ -210,38 +209,13 @@ export default function ElectionCompare({elections, coalitions, parties, yearA, 
                     </td>
                     <td className="text-right py-2 px-3 text-app-muted">{formatNumber(row.votesA)}</td>
                     <td className="text-right py-2 px-3 text-app-muted">{formatNumber(row.votesB)}</td>
-                    <td className="text-right py-2 px-3">
-                      <span className="inline-flex items-center gap-1 font-medium">
-                        <ChangeIcon value={row.voteChange}/>
-                        <span className={changeClass(row.voteChange)}>
-                          {formatSignedNumber(row.voteChange)}
-                        </span>
-                      </span>
-                    </td>
+                    <ChangeCell value={row.voteChange} format={formatSignedNumber}/>
                     <td className="text-right py-2 px-3 text-app-muted">{formatPct(row.shareA)}</td>
                     <td className="text-right py-2 px-3 text-app-muted">{formatPct(row.shareB)}</td>
-                    <td className="text-right py-2 px-3">
-                      <span className="inline-flex items-center gap-1 font-medium">
-                        <ChangeIcon value={row.shareChange}/>
-                        <span className={changeClass(row.shareChange)}>
-                          {formatSignedPP(row.shareChange)}
-                        </span>
-                      </span>
-                    </td>
+                    <ChangeCell value={row.shareChange} format={formatSignedPP}/>
                     <td className="text-right py-2 px-3 text-app-muted">{row.seatsA ?? '—'}</td>
                     <td className="text-right py-2 px-3 text-app-muted">{row.seatsB ?? '—'}</td>
-                    <td className="text-right py-2 px-3">
-                      {row.seatChange !== null ? (
-                        <span className="inline-flex items-center gap-1 font-medium">
-                          <ChangeIcon value={row.seatChange}/>
-                          <span className={changeClass(row.seatChange)}>
-                            {formatSignedNumber(row.seatChange)}
-                          </span>
-                        </span>
-                      ) : (
-                        <span className="text-app-subtle">—</span>
-                      )}
-                    </td>
+                    <ChangeCell value={row.seatChange} format={formatSignedNumber}/>
                   </tr>
                 ))}
               </tbody>

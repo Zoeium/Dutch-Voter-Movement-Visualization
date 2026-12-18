@@ -1,6 +1,9 @@
+import {useState} from 'react';
 import {describe, expect, it, vi} from 'vitest';
 import {fireEvent, screen} from '@testing-library/react';
+import type {ElectionYear} from '@/types';
 import TurnoutDiagram from '@/components/TurnoutDiagram';
+import {DEFAULT_TURNOUT_VIEW, type TurnoutView} from '@/components/turnoutView';
 import {loadAllElections} from '@/data/loader';
 import {en, renderWithLanguage} from './render';
 
@@ -9,18 +12,32 @@ const AMBER = 'var(--c-turnout-blank)';
 const RED = 'var(--c-turnout-invalid)';
 const SLATE = 'var(--c-turnout-not-voted)';
 
+/** The chart with its view kept in state, as the app keeps it. */
+function Turnout({elections, view = DEFAULT_TURNOUT_VIEW, onViewChange}: Readonly<{
+  elections: ElectionYear[];
+  view?: TurnoutView;
+  onViewChange?: (view: TurnoutView) => void;
+}>) {
+  const [shown, setShown] = useState(view);
+  const changeView = (next: TurnoutView) => {
+    setShown(next);
+    onViewChange?.(next);
+  };
+  return <TurnoutDiagram elections={elections} view={shown} onViewChange={changeView}/>;
+}
+
 const segments = (container: HTMLElement, color: string) =>
   [...container.querySelectorAll<SVGRectElement>(`rect[fill="${color}"]`)];
 
 describe('TurnoutDiagram', () => {
   it('shows a note without data', () => {
-    renderWithLanguage(<TurnoutDiagram elections={[]}/>);
+    renderWithLanguage(<Turnout elections={[]}/>);
     expect(screen.getByText(en('noTurnoutData'))).toBeTruthy();
   });
 
   it('stacks valid, blank, invalid votes and non-voters per election', () => {
     const elections = loadAllElections('nl');
-    const {container} = renderWithLanguage(<TurnoutDiagram elections={elections}/>);
+    const {container} = renderWithLanguage(<Turnout elections={elections}/>);
     for (const color of [EMERALD, AMBER, RED, SLATE]) {
       expect(segments(container, color).length).toBeGreaterThan(0);
     }
@@ -28,7 +45,7 @@ describe('TurnoutDiagram', () => {
   });
 
   it('switches to a percentage scale and hides categories', () => {
-    const {container} = renderWithLanguage(<TurnoutDiagram elections={loadAllElections('nl')}/>);
+    const {container} = renderWithLanguage(<Turnout elections={loadAllElections('nl')}/>);
     fireEvent.click(screen.getByText(en('percentage')));
     expect(screen.getByText(en('pctOfElectorate'))).toBeTruthy();
     expect(screen.getAllByText('100%').length).toBeGreaterThan(0);
@@ -44,8 +61,8 @@ describe('TurnoutDiagram', () => {
     expect(segments(container, EMERALD).length).toBeGreaterThan(0);
   });
 
-  it('names each segment in its tooltip, and highlights the hovered bar and segment', () => {
-    const {container} = renderWithLanguage(<TurnoutDiagram elections={loadAllElections('nl')}/>);
+  it('names each segment in its tooltip, and highlights the hovered bar', () => {
+    const {container} = renderWithLanguage(<Turnout elections={loadAllElections('nl')}/>);
     // The latest election reports blank and invalid votes separately.
     const valid = segments(container, EMERALD).at(-1) as SVGRectElement;
     const bar = valid.closest('g') as SVGGElement;
@@ -58,8 +75,6 @@ describe('TurnoutDiagram', () => {
     expect(title(SLATE)).toMatch(new RegExp(String.raw`\n${en('didNotVote')}: [\d,]+ \(`));
 
     fireEvent.mouseEnter(bar);
-    fireEvent.mouseEnter(valid);
-    expect(valid.getAttribute('fill-opacity')).toBe('1');
     const otherBar = segments(container, EMERALD)[0]?.closest('g') as SVGGElement;
     expect(otherBar.style.opacity).toBe('0.4');
     fireEvent.mouseLeave(bar);
@@ -67,7 +82,7 @@ describe('TurnoutDiagram', () => {
   });
 
   it('marks the pressed scale and categories for assistive technology', () => {
-    renderWithLanguage(<TurnoutDiagram elections={loadAllElections('nl')}/>);
+    renderWithLanguage(<Turnout elections={loadAllElections('nl')}/>);
     const pressed = (key: Parameters<typeof en>[0]) => screen.getByText(en(key)).closest('button')?.getAttribute('aria-pressed');
     expect([pressed('absolute'), pressed('percentage'), pressed('validVotes')]).toEqual(['true', 'false', 'true']);
     fireEvent.click(screen.getByText(en('validVotes')));
@@ -75,7 +90,7 @@ describe('TurnoutDiagram', () => {
   });
 
   it('marks the line between voters and non-voters, with the turnout at it', () => {
-    const {container} = renderWithLanguage(<TurnoutDiagram elections={loadAllElections('nl')}/>);
+    const {container} = renderWithLanguage(<Turnout elections={loadAllElections('nl')}/>);
     const bar = segments(container, SLATE).at(-1)?.closest('g') as SVGGElement;
     const notVoted = bar.querySelector(`rect[fill="${SLATE}"]`) as SVGRectElement;
     const boundary = bar.querySelector('line') as SVGLineElement;
@@ -87,7 +102,7 @@ describe('TurnoutDiagram', () => {
   });
 
   it('rounds the ends of each bar only, not the segments in between', () => {
-    const {container} = renderWithLanguage(<TurnoutDiagram elections={loadAllElections('nl')}/>);
+    const {container} = renderWithLanguage(<Turnout elections={loadAllElections('nl')}/>);
     expect(container.querySelectorAll('rect[rx]:not(clipPath rect)')).toHaveLength(0);
     const valid = segments(container, EMERALD)[0] as SVGRectElement;
     const clipId = /url\(#(.+)\)/.exec(valid.getAttribute('clip-path') ?? '')?.[1] ?? '';
@@ -95,7 +110,7 @@ describe('TurnoutDiagram', () => {
   });
 
   it('marks elections where blank and invalid votes were counted together', () => {
-    const {container} = renderWithLanguage(<TurnoutDiagram elections={loadAllElections('de')}/>);
+    const {container} = renderWithLanguage(<Turnout elections={loadAllElections('de')}/>);
     expect(screen.getByText(en('blancoBeforeNote'))).toBeTruthy();
     expect(container.querySelectorAll('pattern').length).toBeGreaterThan(0);
     const combined = segments(container, AMBER)[0] as SVGRectElement;
@@ -105,7 +120,7 @@ describe('TurnoutDiagram', () => {
   it('starts with a given view and reports changes to it', () => {
     const onViewChange = vi.fn();
     const {container} = renderWithLanguage(
-      <TurnoutDiagram elections={loadAllElections('nl')} view={{scale: 'percentage', hidden: ['notVoted']}} onViewChange={onViewChange}/>
+      <Turnout elections={loadAllElections('nl')} view={{scale: 'percentage', hidden: ['notVoted']}} onViewChange={onViewChange}/>
     );
     expect(screen.getByText(en('pctOfElectorate'))).toBeTruthy();
     expect(segments(container, SLATE)).toHaveLength(0);

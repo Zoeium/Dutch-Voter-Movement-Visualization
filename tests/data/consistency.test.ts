@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {existsSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {FLAGS_DIR} from '../../scripts/build-data.mjs';
+import {FLAGS_DIR} from '../../scripts/build-data.ts';
 import {
   getCoalitionForElection,
   loadAllElections,

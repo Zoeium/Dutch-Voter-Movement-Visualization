@@ -1,8 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {
-  buildGradientId,
   buildRibbonPath,
-  buildStripeId,
   contrastRatio,
   defaultRange,
   formatElectionDate,
@@ -21,7 +19,7 @@ import {
   sumFlowValues,
   toggleButtonClass,
   zip,
-  buildClipId,
+  svgId,
   fillTemplate,
   niceTicks,
 } from '@/components/diagramUtils';
@@ -50,9 +48,14 @@ describe('fillTemplate', () => {
   });
 });
 
-describe('buildClipId', () => {
-  it('replaces characters that are not allowed in ids', () => {
-    expect(buildClipId('turnout', '1974-02 x')).toBe('clip-turnout-1974-02-x');
+describe('svgId', () => {
+  it('joins the kind and parts, replacing characters that are not allowed in ids', () => {
+    expect(svgId('clip', 'turnout', '1974-02 x')).toBe('clip-turnout-1974-02-x');
+    expect(svgId('stripes', '1974-02', 'a b')).toBe('stripes-1974-02-a-b');
+  });
+
+  it('produces an id that is safe in url(#...)', () => {
+    expect(svgId('grad', '1:Party A', 'b/c', 2)).toBe('grad-1-Party-A-b-c-2');
   });
 });
 
@@ -143,11 +146,7 @@ describe('buildRibbonPath', () => {
   });
 });
 
-describe('DOM-safe ids and classes', () => {
-  it('replaces characters that are not allowed in ids', () => {
-    expect(buildStripeId('1974-02', 'a b')).toBe('stripes-1974-02-a-b');
-  });
-
+describe('DOM-safe classes', () => {
   it('marks the active toggle button', () => {
     expect(toggleButtonClass(true)).toContain('bg-app-accent');
     expect(toggleButtonClass(false)).not.toContain('bg-app-accent');
@@ -219,12 +218,6 @@ describe('sliceByIndexRange', () => {
   it('keeps the inclusive index range', () => {
     expect(sliceByIndexRange(['a', 'b', 'c', 'd'], 1, 2)).toEqual(['b', 'c']);
     expect(sliceByIndexRange(['a', 'b'], 0, 5)).toEqual(['a', 'b']);
-  });
-});
-
-describe('buildGradientId', () => {
-  it('produces an id that is safe in url(#...)', () => {
-    expect(buildGradientId('1:Party A', 'b/c', 2)).toBe('grad-1-Party-A-b-c-2');
   });
 });
 

@@ -1,7 +1,7 @@
 name: Release
 
-# Runs when a version tag is pushed (see docs/RELEASING.md): checks, builds,
-# publishes the site to GitHub Pages and creates the GitHub release.
+# Runs when a version tag is pushed (see docs/RELEASING.md): checks and builds, publishes
+# the site to GitHub Pages and creates the GitHub release.
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
@@ -18,20 +18,20 @@ jobs:
   checks:
     name: Checks
     uses: ./.github/workflows/checks.yml
+    with:
+      # The site the checks build is the one published.
+      keep-site: true
 
-  build:
-    name: Build site
+  package:
+    name: Package the site and the release notes
     needs: checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          # The whole history, so the data manifest names the last commit that changed the data.
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      # The release scripts need Node.js only, no dependencies.
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: npm
       - name: Check the tag matches package.json
         run: |
           version="$(node -p "require('./package.json').version")"
@@ -39,16 +39,18 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
             exit 1
           fi
-      - run: npm ci
-      - run: npm run build
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
       - name: Release notes from CHANGELOG.md
-        run: node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > release-notes.md
+        run: node scripts/release-notes.ts "${GITHUB_REF_NAME#v}" > release-notes.md
       - name: Package the site
         run: (cd dist && zip -r "../site-$GITHUB_REF_NAME.zip" .)
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-assets
           path: |
@@ -57,7 +59,7 @@ jobs:
 
   deploy:
     name: Publish to GitHub Pages
-    needs: build
+    needs: package
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -67,7 +69,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   release:
     name: Create GitHub release
@@ -76,7 +78,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-assets
       - name: Create the release

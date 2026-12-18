@@ -11,7 +11,8 @@ from 2021 to 2025:
 
 ![Voters movement for D66, 2021 to 2025](resources/pictures/d66-2021-to-2025.png)
 
-To put the Dutch results in perspective, the app also covers the United Kingdom, Germany and Sweden.
+To put the Dutch results in perspective, the app also covers the United Kingdom, Germany, Sweden, France, Spain, Italy,
+Belgium, Denmark and Norway.
 
 **Try it:** [zoeium.github.io/Dutch-Voter-Movement-Visualization](https://zoeium.github.io/Dutch-Voter-Movement-Visualization/)
 
@@ -68,13 +69,15 @@ The app covers ten countries, chosen with the "Election data" selector in the he
 **Sweden**
 
 - **Election results** for every Riksdag election from 1948 to 2026. Until 1968 these are the elections to the second
-  chamber; since 1970 the Riksdag has had a single chamber. The 2026 figures are the election-night count.
-- **Governments** from Erlander I (1948) to the caretaker government after the 2026 election, including governments
-  that continued after an election.
-- **Voter movements** for every election from 2002 to 2022, from the Swedish National Election Studies (University of
-  Gothenburg, published by Statistics Sweden until 2010). 2014 and 2018 are the study's own tables of where each
-  party's voters came from; for 2006, 2010 and 2022 the study's table of where each party's previous voters went is
-  adjusted to match the official results of both elections.
+  chamber; since 1970 the Riksdag has had a single chamber.
+- **Governments** from Erlander I (1948) to Kristersson II (2026), including governments that continued after an
+  election.
+- **Voter movements** for every election from 2002 to 2026. Until 2022 they come from the Swedish National Election
+  Studies (University of Gothenburg, published by Statistics Sweden until 2010). 2014 and 2018 are the study's own
+  tables of where each party's voters came from; for 2006, 2010 and 2022 the study's table of where each party's
+  previous voters went is adjusted to match the official results of both elections. 2026 comes from SVT's exit poll
+  (Valu): each party's 2026 voters by their 2022 vote, as published. It counts only people who voted for a party in
+  both elections, and shows no breakdown for the smaller parties.
 
 **France**
 

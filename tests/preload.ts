@@ -1,15 +1,11 @@
 // The app downloads the election data from data/ next to the page (src/data/loader.ts).
-// Tests get the same files, compiled from resources/ as for the site, from this stand-in
-// for fetch. Tests read data straight away, so every country is loaded before any test
-// file runs. Tests run from the project folder, so resources/ is found from there.
-import {resolve} from 'node:path';
-import {buildData, FLAGS_DIR} from '../scripts/build-data.mjs';
+// Tests get the same files, compiled from resources/ as for the site (tests/global-setup.ts),
+// from this stand-in for fetch. Tests read data straight away, so every country is loaded
+// before any test file runs.
+import {inject} from 'vitest';
 import {loadCountryData, loadManifest} from '@/data/loader';
 
-/** When the test data last changed, as the manifest says. */
-export const DATA_UPDATED = '2026-12-03T17:54:00+01:00';
-
-const {files} = buildData(resolve('resources'), {updated: DATA_UPDATED, flagsDir: resolve(FLAGS_DIR)});
+const files: Partial<Record<string, string>> = inject('dataFiles');
 
 /** The address a fetch call asks for. */
 export function requestUrl(input: RequestInfo | URL): string {

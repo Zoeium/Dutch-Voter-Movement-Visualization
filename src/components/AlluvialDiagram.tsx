@@ -1,8 +1,8 @@
 import {memo, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {DiagramNode, DiagramLink} from '@/types';
 import {RibbonGradient} from './shared';
-import {buildGradientId, buildRibbonPath, formatNumber, scaleToFill, sumFlowValues} from './diagramUtils';
-import {useI18n} from '@/theme';
+import {buildRibbonPath, formatNumber, scaleToFill, sumFlowValues, svgId} from './diagramUtils';
+import {useI18n} from '@/i18n';
 
 export type SortMode = 'votes' | 'alphabetical';
 
@@ -48,11 +48,6 @@ const LABEL_SPACE = 130;
 const MIN_NODES_HEIGHT = 564;
 const ROOM_PER_NODE = 2 * MIN_NODE_HEIGHT;
 const DEFAULT_CONTAINER_WIDTH = 1200;
-// Ribbon opacity: at rest, when another party or ribbon is hovered, and when hovered.
-const RIBBON_OPACITY = 0.35;
-const RIBBON_OPACITY_DIMMED = 0.06;
-const RIBBON_OPACITY_BESIDE_HOVERED = 0.15;
-const RIBBON_OPACITY_HOVERED = 0.7;
 
 /** Build a stable React key for a positioned ribbon. */
 function getRibbonKey(ribbon: PositionedRibbon): string {
@@ -283,44 +278,48 @@ function DiagramLabel({label, x}: Readonly<DiagramLabelProps>) {
   );
 }
 
-interface DiagramRibbonProps {
+/** A ribbon with what it needs on screen, worked out once per layout rather than per hover. */
+interface RibbonItem {
   ribbon: PositionedRibbon;
-  fillOpacity: number;
-  gradientId?: string;
+  key: string;
+  gradientId: string;
   /** The tooltip: who moved where, and how many. */
   title: string;
-  onHover: (ribbon: PositionedRibbon) => void;
+}
+
+interface DiagramRibbonProps {
+  item: RibbonItem;
+  /** Highlighted while something is hovered: the ribbon itself, or a flow of the hovered party. */
+  lit: boolean;
+  onHover: (key: string) => void;
   onLeave: () => void;
 }
 
 const DiagramRibbon = memo(/** Render one interactive flow ribbon. */ function DiagramRibbon({
-  ribbon,
-  fillOpacity,
-  gradientId,
-  title,
+  item,
+  lit,
   onHover,
   onLeave,
 }: Readonly<DiagramRibbonProps>) {
-  const fill = gradientId ? `url(#${gradientId})` : ribbon.color;
-
   return (
     <path
-      d={ribbon.path}
-      fill={fill}
-      fillOpacity={fillOpacity}
+      d={item.ribbon.path}
+      fill={`url(#${item.gradientId})`}
       stroke="none"
-      style={{transition: 'fill-opacity 0.2s ease', cursor: 'pointer'}}
-      onMouseEnter={() => onHover(ribbon)}
+      className="flow-ribbon"
+      data-lit={lit || undefined}
+      onMouseEnter={() => onHover(item.key)}
       onMouseLeave={onLeave}
     >
-      <title>{title}</title>
+      <title>{item.title}</title>
     </path>
   );
 });
 
 interface DiagramNodeGlyphProps {
   node: PositionedNode;
-  isActive: boolean;
+  /** The node of the hovered party. */
+  lit: boolean;
   isLastColumn: boolean;
   /** The tooltip: the party and its votes. */
   title: string;
@@ -331,7 +330,7 @@ interface DiagramNodeGlyphProps {
 
 const DiagramNodeGlyph = memo(/** Render one party node and its adjacent label. */ function DiagramNodeGlyph({
   node,
-  isActive,
+  lit,
   isLastColumn,
   title,
   onHover,
@@ -350,8 +349,8 @@ const DiagramNodeGlyph = memo(/** Render one party node and its adjacent label. 
         height={node.nodeHeight}
         rx={2}
         fill={node.color}
-        fillOpacity={isActive ? 1 : 0.3}
-        style={{transition: 'fill-opacity 0.2s ease', cursor: 'pointer'}}
+        className="flow-node"
+        data-lit={lit || undefined}
         onMouseEnter={() => onHover(node.party)}
         onMouseLeave={onLeave}
       >
@@ -422,16 +421,41 @@ export default function AlluvialDiagram({
     [nodes, links, numColumns, selectedParty, sortMode, containerWidth]
   );
 
-  const ribbonOpacity = (ribbon: PositionedRibbon, ribbonKey: string): number => {
-    // A hovered ribbon stands out against the others, which stay faintly visible.
-    if (hoveredRibbonKey) return ribbonKey === hoveredRibbonKey ? RIBBON_OPACITY_HOVERED : RIBBON_OPACITY_BESIDE_HOVERED;
-    if (!hoveredParty) return RIBBON_OPACITY;
-    const isPartyFlow = ribbon.source.party === hoveredParty || ribbon.target.party === hoveredParty;
-    return isPartyFlow ? RIBBON_OPACITY : RIBBON_OPACITY_DIMMED;
-  };
+  const ribbonItems = useMemo(
+    () => positionedRibbons.map((ribbon): RibbonItem => ({
+      ribbon,
+      key: getRibbonKey(ribbon),
+      gradientId: svgId('grad', ribbon.source.id, ribbon.target.id, ribbon.value),
+      title: `${ribbon.source.label} → ${ribbon.target.label}: ${formatNumber(ribbon.value)} ${t('votes')}`,
+    })),
+    [positionedRibbons, t]
+  );
+  // The gradients do not change on hover, so they are not drawn again then.
+  const gradients = useMemo(
+    () => ribbonItems.map(({ribbon, gradientId}) => (
+      <RibbonGradient
+        key={gradientId}
+        id={gradientId}
+        x1={ribbon.source.x + ribbon.source.width}
+        x2={ribbon.target.x}
+        sourceColor={ribbon.source.color}
+        targetColor={ribbon.target.color}
+      />
+    )),
+    [ribbonItems]
+  );
 
-  const handleRibbonHover = useCallback((ribbon: PositionedRibbon) => {
-    setHoveredRibbonKey(getRibbonKey(ribbon));
+  // A hovered ribbon stands out on its own; a hovered party keeps all its flows.
+  const isLit = ({ribbon, key}: RibbonItem): boolean => {
+    if (hoveredRibbonKey) return key === hoveredRibbonKey;
+    return hoveredParty !== null && (ribbon.source.party === hoveredParty || ribbon.target.party === hoveredParty);
+  };
+  let hovering: 'ribbon' | 'party' | undefined;
+  if (hoveredRibbonKey) hovering = 'ribbon';
+  else if (hoveredParty) hovering = 'party';
+
+  const handleRibbonHover = useCallback((key: string) => {
+    setHoveredRibbonKey(key);
     setHoveredParty(null);
   }, []);
 
@@ -448,7 +472,8 @@ export default function AlluvialDiagram({
         height={contentHeight}
         viewBox={`0 0 ${svgWidth} ${contentHeight}`}
         preserveAspectRatio="xMidYMid meet"
-        className="block"
+        className="block flow-chart"
+        data-hovering={hovering}
         style={{minWidth: svgWidth}}
       >
         {electionLabels.map((label, index) => {
@@ -456,43 +481,23 @@ export default function AlluvialDiagram({
           return <DiagramLabel key={label} label={label} x={x}/>;
         })}
 
-        <defs>
-          {positionedRibbons.map((ribbon) => {
-            const gradId = buildGradientId(ribbon.source.id, ribbon.target.id, ribbon.value);
-            return (
-              <RibbonGradient
-                key={gradId}
-                id={gradId}
-                x1={ribbon.source.x + ribbon.source.width}
-                x2={ribbon.target.x}
-                sourceColor={ribbon.source.color}
-                targetColor={ribbon.target.color}
-              />
-            );
-          })}
-        </defs>
+        <defs>{gradients}</defs>
 
-        {positionedRibbons.map((ribbon) => {
-          const gradId = buildGradientId(ribbon.source.id, ribbon.target.id, ribbon.value);
-          const ribbonKey = getRibbonKey(ribbon);
-          return (
-            <DiagramRibbon
-              key={ribbonKey}
-              ribbon={ribbon}
-              gradientId={gradId}
-              fillOpacity={ribbonOpacity(ribbon, ribbonKey)}
-              title={`${ribbon.source.label} → ${ribbon.target.label}: ${formatNumber(ribbon.value)} ${t('votes')}`}
-              onHover={handleRibbonHover}
-              onLeave={handleRibbonLeave}
-            />
-          );
-        })}
+        {ribbonItems.map((item) => (
+          <DiagramRibbon
+            key={item.key}
+            item={item}
+            lit={isLit(item)}
+            onHover={handleRibbonHover}
+            onLeave={handleRibbonLeave}
+          />
+        ))}
 
         {positionedNodes.map((node) => (
           <DiagramNodeGlyph
             key={node.id}
             node={node}
-            isActive={!hoveredParty || hoveredParty === node.party}
+            lit={hoveredParty === node.party}
             isLastColumn={node.columnIndex === numColumns - 1}
             title={`${node.label}: ${formatNumber(node.value)} ${t('votes')}`}
             onHover={setHoveredParty}

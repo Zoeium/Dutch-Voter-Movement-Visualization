@@ -1,7 +1,9 @@
+import {useState} from 'react';
 import {describe, expect, it, vi} from 'vitest';
 import {fireEvent, screen, within} from '@testing-library/react';
+import type {CoalitionData, ElectionYear} from '@/types';
 import ElectionCompare from '@/components/ElectionCompare';
-import CoalitionExplorer from '@/components/CoalitionExplorer';
+import CoalitionExplorer, {type CoalitionSelection} from '@/components/CoalitionExplorer';
 import {loadAllElections, loadCoalitions, loadParties} from '@/data/loader';
 import {chooseOption, dropdownValue, en, renderWithLanguage} from './render';
 
@@ -10,11 +12,11 @@ const coalitions = loadCoalitions('nl');
 const parties = loadParties('nl');
 
 describe('ElectionCompare', () => {
-  const renderCompare = (yearA: string, yearB: string, electionList = elections) => {
+  const renderCompare = (yearA: string, yearB: string, electionList = elections, coalitionList = coalitions) => {
     const onYearAChange = vi.fn();
     const onYearBChange = vi.fn();
     renderWithLanguage(
-      <ElectionCompare elections={electionList} coalitions={coalitions} parties={parties} yearA={yearA} yearB={yearB}
+      <ElectionCompare elections={electionList} coalitions={coalitionList} parties={parties} yearA={yearA} yearB={yearB}
         onYearAChange={onYearAChange} onYearBChange={onYearBChange}/>
     );
     return {onYearAChange, onYearBChange};
@@ -46,11 +48,28 @@ describe('ElectionCompare', () => {
     expect(screen.getAllByRole('row').length).toBeGreaterThan(10);
   });
 
-  it('shows a dash for seats of an election without a cabinet', () => {
-    const withoutCabinet = elections.filter((election) => election.year !== '2025');
-    renderCompare('2023', '2021', withoutCabinet);
-    // Parties new in one election have no seat change in the other.
-    expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+  it('shows a dash for the seats of elections without a cabinet, and still sorts on them', () => {
+    // The seats an election gave come from the first cabinet after it: without one, they are unknown.
+    const withoutCabinets = coalitions.filter((coalition) => !['2021', '2023'].includes(coalition.electionYear ?? ''));
+    renderCompare('2021', '2023', elections, withoutCabinets);
+    const pvv = screen.getAllByRole('row').find((row) => row.textContent.startsWith('PVV')) as HTMLElement;
+    const seatCells = within(pvv).getAllByRole('cell').slice(-3).map((cell) => cell.textContent);
+    expect(seatCells).toEqual(['—', '—', '—']);
+
+    // Unknown seats are all alike, so the parties keep a fixed order, reversed with the direction.
+    const seatsHeader = screen.getAllByRole('button', {name: new RegExp(en('compareSeats'))})[0] as HTMLElement;
+    fireEvent.click(seatsHeader);
+    const descending = partyColumn();
+    fireEvent.click(seatsHeader);
+    expect(partyColumn()).toEqual(descending.toReversed());
+  });
+
+  it('lists no gainers or losers when no vote share changed', () => {
+    const last = elections.at(-1) as ElectionYear;
+    renderCompare(last.year, 'again', [...elections, {...last, year: 'again'}]);
+    expect(screen.queryByText(en('compareGainers'))).toBeNull();
+    expect(screen.queryByText(en('compareLosers'))).toBeNull();
+    expect(screen.getAllByRole('row').length).toBeGreaterThan(10);
   });
 
   it('asks for two different elections', () => {
@@ -80,11 +99,25 @@ describe('ElectionCompare', () => {
   });
 });
 
+/** The explorer with its selection kept in state, as the app keeps it. */
+function Coalitions({coalitions: list = coalitions, selection, onSelectionChange}: Readonly<{
+  coalitions?: CoalitionData[];
+  selection?: CoalitionSelection;
+  onSelectionChange?: (selection: CoalitionSelection) => void;
+}>) {
+  const [chosen, setChosen] = useState(selection);
+  const choose = (next: CoalitionSelection) => {
+    setChosen(next);
+    onSelectionChange?.(next);
+  };
+  return <CoalitionExplorer coalitions={list} parties={parties} selection={chosen} onSelectionChange={choose}/>;
+}
+
 describe('CoalitionExplorer', () => {
   const seatCount = () => screen.getByText(/ \/ \d+$/).textContent;
 
   it('builds a coalition party by party, up to a majority', () => {
-    renderWithLanguage(<CoalitionExplorer coalitions={coalitions} parties={parties}/>);
+    renderWithLanguage(<Coalitions/>);
     // Rutte IV (2021) had a majority: 78 of 150 seats.
     chooseOption(en('coalitionSelectElection'), '2021');
     expect(screen.getByText(en('coalitionNotReached'))).toBeTruthy();
@@ -103,7 +136,7 @@ describe('CoalitionExplorer', () => {
   });
 
   it('shows the tolerating party of a minority cabinet', () => {
-    renderWithLanguage(<CoalitionExplorer coalitions={coalitions} parties={parties}/>);
+    renderWithLanguage(<Coalitions/>);
     chooseOption(en('coalitionSelectElection'), '2010');
     expect(screen.getByText(/Rutte I$/)).toBeTruthy();
     expect(screen.getByText(/^\+ /)).toBeTruthy();
@@ -112,7 +145,7 @@ describe('CoalitionExplorer', () => {
   it('starts with a given election and parties, and reports every change', () => {
     const onSelectionChange = vi.fn();
     renderWithLanguage(
-      <CoalitionExplorer coalitions={coalitions} parties={parties} selection={{year: '2021', parties: ['vvd', 'd66']}}
+      <Coalitions selection={{year: '2021', parties: ['vvd', 'd66']}}
         onSelectionChange={onSelectionChange}/>
     );
     expect(dropdownValue(en('coalitionSelectElection'))).toBe('2021');
@@ -125,18 +158,18 @@ describe('CoalitionExplorer', () => {
   });
 
   it('ignores a given election without seat data', () => {
-    renderWithLanguage(<CoalitionExplorer coalitions={coalitions} parties={parties} selection={{year: '1800', parties: ['vvd']}}/>);
+    renderWithLanguage(<Coalitions selection={{year: '1800', parties: ['vvd']}}/>);
     expect(dropdownValue(en('coalitionSelectElection'))).toBe(coalitions.at(-1)?.electionYear);
     expect(screen.queryByText(en('coalitionClear'))).toBeNull();
   });
 
   it('describes the chamber in the interface language', () => {
-    renderWithLanguage(<CoalitionExplorer coalitions={coalitions} parties={parties}/>, 'nl');
+    renderWithLanguage(<Coalitions/>, 'nl');
     expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(/^0 van \d+ zetels geselecteerd; \d+ zetels nodig/);
   });
 
   it('shows a note without seat data', () => {
-    renderWithLanguage(<CoalitionExplorer coalitions={[]} parties={parties}/>);
+    renderWithLanguage(<Coalitions coalitions={[]}/>);
     expect(screen.getByText(en('coalitionNoSeatData'))).toBeTruthy();
   });
 });

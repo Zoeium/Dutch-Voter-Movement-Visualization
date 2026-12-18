@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
 import {ArrowRight} from 'lucide-react';
-import {useI18n} from '@/theme';
+import {useI18n} from '@/i18n';
 import {formatElectionLabel} from '@/components/diagramUtils';
 
 export interface HomeView {

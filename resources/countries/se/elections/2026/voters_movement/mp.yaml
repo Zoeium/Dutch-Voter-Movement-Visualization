@@ -1,0 +1,9 @@
+party: mp
+vote_last_election_in_percentile:
+  mp: 50
+  s: 22
+  v: 17
+  c: 5
+  m: 2
+  l: 2
+  kd: 1

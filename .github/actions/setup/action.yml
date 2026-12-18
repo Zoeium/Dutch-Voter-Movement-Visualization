@@ -1,0 +1,14 @@
+name: Set up Node.js and the dependencies
+description: >-
+  Node.js of the version in .nvmrc, with npm's download cache, and the dependencies locked in
+  package-lock.json. Check out the repository first: this action is part of it.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - name: Install the dependencies
+      shell: bash
+      run: npm ci
