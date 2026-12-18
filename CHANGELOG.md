@@ -13,6 +13,11 @@ are not listed here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Visitor statistics now count on the published site, and the footer says so: 1.4.0 was published without a
+  GoatCounter site, so it counted nothing and did not show the note.
+
 ## [1.4.0] - 2026-12-18
 
 ### Added
