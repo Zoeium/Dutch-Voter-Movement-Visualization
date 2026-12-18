@@ -13,6 +13,8 @@ are not listed here.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-18
+
 ### Fixed
 
 - Visitor statistics now count on the published site, and the footer says so: 1.4.0 was published without a
@@ -148,7 +150,8 @@ are not listed here.
 
 Initial release
 
-[Unreleased]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/compare/v1.1.0...v1.2.0
