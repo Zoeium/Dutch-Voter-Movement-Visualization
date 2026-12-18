@@ -13,6 +13,11 @@ are not listed here.
 
 ## [Unreleased]
 
+### Added
+
+- Visitor statistics with GoatCounter, without cookies or personal data: visits, and which countries, views and
+  languages are opened. The footer says so. Browsers that ask not to be tracked are not counted.
+
 ## [1.3.0] - 2026-12-18
 
 ### Added

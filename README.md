@@ -169,6 +169,17 @@ The election data is updated between versions: new elections and corrections go 
 the bottom of the page shows the day the data last changed. How releases and data updates are published is described
 in [`docs/RELEASING.md`](docs/RELEASING.md).
 
+## Visitor statistics
+
+The published site counts its visits with [GoatCounter](https://www.goatcounter.com). It sets no cookies and keeps no
+personal data, so it needs no consent banner. It counts each page load once, and as events which countries, views and
+interface languages visitors open, and when they share a link, export a chart or table, or hit an error. Browsers that
+ask not to be tracked (Do Not Track or Global Privacy Control) are not counted.
+
+The site code is `VITE_GOATCOUNTER_CODE` in [`.env.production`](.env.production); left empty, the site counts nothing.
+Only production builds read it: the dev server, the tests and `vite preview` on your own machine never count. The
+statistics are on the GoatCounter dashboard of that code. See [`src/analytics.ts`](src/analytics.ts).
+
 ## Notes
 
 This project is primarily a data-visualization and analysis tool rather than a software-first project. A significant

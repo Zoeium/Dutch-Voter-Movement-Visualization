@@ -1,5 +1,6 @@
 import {Component, type ErrorInfo, type ReactNode} from 'react';
 import {translations, type Language} from '@/i18n';
+import {analytics} from '@/analytics';
 
 /** The boundary sits outside the language context, so read the language App set on <html>. */
 function getPageLanguage(): Language {
@@ -30,6 +31,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   /** Log render failures with their React component stack. */
   override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     console.error('[app] Failed to render the application', error, errorInfo);
+    // Counted without the message, which may name files or values.
+    analytics.event('error');
   }
 
   /** Render either the application children or a diagnostic fallback. */

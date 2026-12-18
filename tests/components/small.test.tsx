@@ -5,6 +5,7 @@ import {ThemeContext, useTheme} from '@/theme';
 import {translations, useI18n} from '@/i18n';
 import {DualRangeSlider, EmptyState, Panel, PartyChip, RangeControl, RibbonGradient, SegmentedControl} from '@/components/shared';
 import {ErrorBoundary} from '@/components/ErrorBoundary';
+import {SourcesFooter} from '@/App';
 import HomePage from '@/components/HomePage';
 import CountrySelect from '@/components/CountrySelect';
 import {Dropdown} from '@/components/Dropdown';
@@ -362,5 +363,25 @@ describe('CountrySelect', () => {
     renderWithLanguage(<CountrySelect countries={countries} value="nl" onChange={vi.fn()}/>, 'nl');
     fireEvent.click(screen.getByRole('combobox'));
     expect(optionNames()).toEqual(['Nederland', 'Spanje', 'Zweden']);
+  });
+});
+
+describe('SourcesFooter', () => {
+  it('says how visits are counted when the site counts them', () => {
+    renderWithLanguage(<SourcesFooter dataSources={[]} dataUpdated={null} countsVisits/>);
+    const link = screen.getByRole('link', {name: 'GoatCounter'});
+    expect(link.getAttribute('href')).toBe('https://www.goatcounter.com');
+    expect(link.closest('p')?.textContent).toBe('Visits are counted with GoatCounter, without cookies or personal data.');
+  });
+
+  it('says so in the interface language', () => {
+    renderWithLanguage(<SourcesFooter dataSources={[]} dataUpdated={null} countsVisits/>, 'nl');
+    expect(screen.getByRole('link', {name: 'GoatCounter'}).closest('p')?.textContent)
+      .toBe('Bezoeken worden geteld met GoatCounter, zonder cookies of persoonsgegevens.');
+  });
+
+  it('says nothing about counting where the site counts nothing, as in the tests', () => {
+    renderWithLanguage(<SourcesFooter dataSources={[]} dataUpdated={null}/>);
+    expect(screen.queryByRole('link', {name: 'GoatCounter'})).toBeNull();
   });
 });

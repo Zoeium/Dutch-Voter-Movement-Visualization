@@ -22,6 +22,7 @@ import {
   viewUrlState,
 } from '@/views/registry';
 import {pickOption, type CountryData, type ViewKey, type ViewProps, type ViewSettings} from '@/views/settings';
+import {analytics} from '@/analytics';
 
 /** The front page, or one of the views of the country's data. */
 type TabKey = 'home' | ViewKey;
@@ -167,6 +168,18 @@ function CountriesApp({store, countries}: Readonly<{ store: DataStore; countries
       current = false;
     };
   }, [country, store]);
+  // What visitors look at, counted on the published site only (see src/analytics.ts). The
+  // first country, view and language count too, so links that open a view are included.
+  useEffect(() => {
+    if (shownCountry) analytics.event(`country/${shownCountry}`);
+  }, [shownCountry]);
+  useEffect(() => {
+    analytics.event(`view/${activeTab}`);
+  }, [activeTab]);
+  useEffect(() => {
+    analytics.event(`language/${lang}`);
+  }, [lang]);
+
   // Thrown during render, so the error boundary shows it like any other loading failure.
   if (loadError) throw loadError;
 
@@ -234,11 +247,29 @@ function FeedbackButton({done, icon, label, doneLabel, onClick}: Readonly<{
   );
 }
 
+/** Says that visits are counted, and how: shown on the published site only. */
+function VisitCountingNote() {
+  const {t} = useI18n();
+  const [before, after = ''] = t('visitCounting').split('{tool}');
+  return (
+    <p className="mt-4 text-xs text-app-subtle">
+      {before}
+      <a href="https://www.goatcounter.com" target="_blank" rel="noreferrer"
+         className="text-app-link underline decoration-dotted underline-offset-4 hover:text-app-link-hover">
+        GoatCounter
+      </a>
+      {after}
+    </p>
+  );
+}
+
 /** Collapsible list of every data source of the selected country. */
-function SourcesFooter({dataSources, dataUpdated}: Readonly<{
+export function SourcesFooter({dataSources, dataUpdated, countsVisits = analytics.enabled}: Readonly<{
   dataSources: DataSourceEntry[];
   /** The day the data last changed (YYYY-MM-DD), when known. */
   dataUpdated: string | null;
+  /** Whether the site counts visits, so the footer says so. */
+  countsVisits?: boolean;
 }>) {
   const {lang, t} = useI18n();
   const [isOpen, setIsOpen] = useState(false);
@@ -293,6 +324,7 @@ function SourcesFooter({dataSources, dataUpdated}: Readonly<{
             ))}
           </ul>
         )}
+        {countsVisits && <VisitCountingNote/>}
       </div>
     </footer>
   );
@@ -364,7 +396,10 @@ function Dashboard({
   const exportsData = activeTab !== 'home' && exportsTable(activeTab);
 
   const handleShare = useCallback(async () => {
-    if (await copyShareUrl(urlState)) flashShareFeedback();
+    if (await copyShareUrl(urlState)) {
+      flashShareFeedback();
+      analytics.event('share');
+    }
   }, [urlState, flashShareFeedback]);
 
   // The view's chart as SVG, or its table as CSV with the headings in the interface language.
@@ -380,6 +415,7 @@ function Dashboard({
       exportSvg(svg, `voterflow-${activeTab}-${Date.now()}.svg`);
     }
     flashExportFeedback();
+    analytics.event(`export/${activeTab}`);
   }, [activeTab, settings, data, t, lang, flashExportFeedback]);
 
   // The front page offers the same views, in the same order, as cards.

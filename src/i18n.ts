@@ -113,6 +113,7 @@ export const translations = {
     languageHint: 'Language of the interface',
     version: 'Version',
     dataUpdated: 'Data:',
+    visitCounting: 'Visits are counted with {tool}, without cookies or personal data.',
 
     // Front page
     homeLink: 'Front page',
@@ -263,6 +264,7 @@ export const translations = {
     languageHint: 'Taal van de interface',
     version: 'Versie',
     dataUpdated: 'Gegevens:',
+    visitCounting: 'Bezoeken worden geteld met {tool}, zonder cookies of persoonsgegevens.',
 
     // Front page
     homeLink: 'Voorpagina',
