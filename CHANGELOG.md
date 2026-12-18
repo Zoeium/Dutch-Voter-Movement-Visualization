@@ -13,6 +13,8 @@ are not listed here.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-18
+
 ### Added
 
 - Election results and governments for Belgium (1946–2024, Spaak II to De Wever), Denmark (1945–2026, Kristensen to
@@ -134,7 +136,8 @@ are not listed here.
 
 Initial release
 
-[Unreleased]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/releases/tag/v1.0.0
