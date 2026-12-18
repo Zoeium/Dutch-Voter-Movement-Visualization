@@ -20,7 +20,7 @@
     "release:patch": "node scripts/release.ts patch"
   },
   "dependencies": {
-    "flag-icons": "7.6.0",
+    "flag-icons": "7.9.0",
     "js-yaml": "^5.4.1",
     "lucide-react": "^1.77.0",
     "react": "^19.3.1",
