@@ -18,6 +18,7 @@ are not listed here.
 - Election results and governments for Belgium (1946–2024, Spaak II to De Wever), Denmark (1945–2026, Kristensen to
   Frederiksen III) and Norway (1945–2025, Gerhardsen II to Støre).
 - Voter movements for Belgium from 2019 to 2024 (Flanders and Wallonia).
+- Results of the Swedish general election of 13 September 2026, and the Kristersson II government.
 - Voter movements for Sweden from 2022 to 2026, from SVT's exit poll.
 - Provisional results of the Spanish general election of 29 November 2026, with Sánchez III as an acting government
   until a new one is formed.
