@@ -112,7 +112,7 @@ describe('externalReferrer', () => {
   });
 
   it('leaves out the site itself, no referrer and a malformed one', () => {
-    expect(externalReferrer('https://zoeium.github.io/Dutch-Voter-Movement-Visualization/?tab=turnout', host)).toBe('');
+    expect(externalReferrer('https://zoeium.github.io/Voter-Movement-Visualization/?tab=turnout', host)).toBe('');
     expect(externalReferrer('', host)).toBe('');
     expect(externalReferrer('not a url', host)).toBe('');
   });

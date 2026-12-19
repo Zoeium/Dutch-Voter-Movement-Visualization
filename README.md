@@ -1,4 +1,4 @@
-# Dutch Voter Movement Visualization
+# Voter Movement Visualization
 
 This project visualizes how voter support moves between Dutch parties across election cycles. It was created after the
 2025 Dutch parliamentary election, when media narratives around D66 suggested that voters from many parties had shifted
@@ -14,7 +14,7 @@ from 2021 to 2025:
 To put the Dutch results in perspective, the app also covers the United Kingdom, Germany, Sweden, France, Spain, Italy,
 Belgium, Denmark and Norway.
 
-**Try it:** [zoeium.github.io/Dutch-Voter-Movement-Visualization](https://zoeium.github.io/Dutch-Voter-Movement-Visualization/)
+**Try it:** [zoeium.github.io/Voter-Movement-Visualization](https://zoeium.github.io/Voter-Movement-Visualization/)
 
 ## What the app shows
 
@@ -163,7 +163,7 @@ coverage run fails when any file drops below 80% (the thresholds are in `vite.co
 
 The app is released in numbered versions; the version shown at the bottom of the page is the one you are looking at.
 What changed in each version is described in the [changelog](CHANGELOG.md), and every version is available on the
-[releases page](https://github.com/Zoeium/Dutch-Voter-Movement-Visualization/releases).
+[releases page](https://github.com/Zoeium/Voter-Movement-Visualization/releases).
 
 The election data is updated between versions: new elections and corrections go live as soon as they are added, and
 the bottom of the page shows the day the data last changed. How releases and data updates are published is described

@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 
 const BUMPS = ['major', 'minor', 'patch'] as const;
 type Bump = (typeof BUMPS)[number];
-const REPO_URL = 'https://github.com/Zoeium/Dutch-Voter-Movement-Visualization';
+const REPO_URL = 'https://github.com/Zoeium/Voter-Movement-Visualization';
 
 const isBump = (value: unknown): value is Bump => BUMPS.some((bump) => bump === value);
 

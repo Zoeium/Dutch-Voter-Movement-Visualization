@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
 import {bumpVersion, changelogSection, releaseChangelog, releaseNotes} from '../../../scripts/release.ts';
 
-const REPO_URL = 'https://github.com/Zoeium/Dutch-Voter-Movement-Visualization';
+const REPO_URL = 'https://github.com/Zoeium/Voter-Movement-Visualization';
 
 describe('bumpVersion', () => {
   it.each([
